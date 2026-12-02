@@ -1,0 +1,25 @@
+# CoE – Milind
+
+My work for the Incubyte Centre of Excellence (CoE) programme. Each day has one Markdown file with notes, exercises, reflection and evidence for that day's success criteria.
+
+| | |
+| --- | --- |
+| **Track** | <your track> |
+| **Start date** | 2026-12-02 |
+
+## How my daily commits and PRs affect DORA
+
+I follow [GitHub Flow](https://docs.github.com/en/get-started/using-github/github-flow): one branch and one PR per day, with small commits.
+
+- **Lead Time for Changes (main):** Small daily PRs are quick to review, so changes don't sit waiting to be merged.
+- **Deployment Frequency (main):** Merging every day builds the habit of shipping small increments instead of batching a week's work.
+- **Change Failure Rate:** Smaller PRs have less room for bugs and are easier to test before merging.
+- **Time to Restore Service:** Small commits make it easy to find the change that broke something and revert it.
+
+## Software Craftsperson - DXC Developer
+
+### Part 1
+
+| Day | Topic | File |
+| --- | --- | --- |
+| 1 | Culture, XP, DORA & AI setup | [day-01-culture-xp-dora-ai.md](part-1/day-01-culture-xp-dora-ai.md) |
