@@ -60,5 +60,9 @@ describe('add', () => {
         expect(add('1,2,true')).toBe(3)
         expect(add('1,2,false')).toBe(3)
     })
+
+    it('should handle numbers with different decimal places', () => {
+        expect(add('0.1,0.02,0.03')).toBe(0.15)
+    })
 })
 
