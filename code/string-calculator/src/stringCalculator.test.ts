@@ -33,5 +33,9 @@ describe('add', () => {
     it('should handle large numbers', () => {
         expect(add('1000,2000,3000')).toBe(6000)
     })
+
+    it('should handle numbers with leading zeros', () => {
+        expect(add('005,007,007')).toBe(19)
+    })
 })
 
