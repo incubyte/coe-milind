@@ -40,6 +40,7 @@ describe('add', () => {
 
     it('should handle numbers with decimal points', () => {
         expect(add('0.1,0.2')).toBe(0.3)
+        expect(add('1.5,2.6')).toBe(4.1)
     })
 
     it('should handle trailing commas', () => {
@@ -63,6 +64,8 @@ describe('add', () => {
 
     it('should handle numbers with different decimal places', () => {
         expect(add('0.1,0.02,0.03')).toBe(0.15)
+        expect(add('0.1,0.02,0.003')).toBe(0.123)
+        expect(add('0.1,0.02,0.0003')).toBe(0.1203)
     })
 
     it('should handle with /n as a delimiter', () => {
