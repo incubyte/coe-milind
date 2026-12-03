@@ -103,4 +103,8 @@ describe('add', () => {
     it('should handle huge numbers', () => {
         expect(add('999999999,1')).toBe(1000000000)
     })
+
+    it('should sum numbers separated by a custom delimiter', () => {
+        expect(add('//;\n1;2')).toBe(3)
+    })
 })
