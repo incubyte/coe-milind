@@ -34,8 +34,16 @@ describe('add', () => {
         expect(add(' 1 , 2 , 3 ')).toBe(6)
     })
 
-    it('should handle large numbers', () => {
-        expect(add('1000,2000,3000')).toBe(6000)
+    it('should include 1000 in the sum', () => {
+        expect(add('2,1000')).toBe(1002)
+    })
+
+    it('should ignore numbers bigger than 1000', () => {
+        expect(add('2,1001')).toBe(2)
+    })
+
+    it('should ignore every number bigger than 1000', () => {
+        expect(add('1000,2000,3000')).toBe(1000)
     })
 
     it('should handle numbers with leading zeros', () => {
@@ -103,8 +111,8 @@ describe('add', () => {
         expect(add('-0')).toBe(0)
     })
 
-    it('should handle huge numbers', () => {
-        expect(add('999999999,1')).toBe(1000000000)
+    it('should ignore huge numbers', () => {
+        expect(add('999999999,1')).toBe(1)
     })
 
     it('should sum numbers separated by a custom delimiter', () => {
