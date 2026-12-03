@@ -4,7 +4,11 @@ const PRECISION = 100_000
 export function add(numbers: unknown): number {
     if (typeof numbers !== 'string' || !numbers) return 0
 
-    return numbers.split(/[,\n]/).reduce((sum, num) => {
+    const [delimiter, body] = numbers.startsWith('//')
+        ? [numbers[2], numbers.slice(4)]
+        : [/[,\n]/, numbers]
+
+    return body.split(delimiter).reduce((sum, num) => {
         const value = Number(num.trim())
 
         return Number.isFinite(value)
