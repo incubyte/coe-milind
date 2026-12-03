@@ -37,5 +37,9 @@ describe('add', () => {
     it('should handle numbers with leading zeros', () => {
         expect(add('005,007,007')).toBe(19)
     })
+
+    it('should handle numbers with decimal points', () => {
+        expect(add('0.1,0.2')).toBe(0.3)
+    })
 })
 
