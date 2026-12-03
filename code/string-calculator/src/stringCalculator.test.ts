@@ -54,5 +54,11 @@ describe('add', () => {
         expect(add(undefined as unknown as string)).toBe(0)
         expect(add(null as unknown as string)).toBe(0)
     })
+
+    it('should handle non-numeric values', () => {
+        expect(add('1,2,abc')).toBe(3)
+        expect(add('1,2,true')).toBe(3)
+        expect(add('1,2,false')).toBe(3)
+    })
 })
 
