@@ -4,11 +4,11 @@ const PRECISION = 100_000
 export function add(numbers: unknown): number {
     if (typeof numbers !== 'string' || !numbers) return 0
 
-    const [delimiter, body] = numbers.startsWith('//')
+    const [delimiters, body] = numbers.startsWith('//')
         ? splitHeader(numbers)
-        : [/[,\n]/, numbers]
+        : [[',', '\n'], numbers]
 
-    const values = body.split(delimiter)
+    const values = splitOnEach(body, delimiters)
         .map(num => Number(num.trim()))
         .filter(Number.isFinite)
 
@@ -20,10 +20,17 @@ export function add(numbers: unknown): number {
         .reduce((sum, value) => sum + Math.round(value * PRECISION), 0) / PRECISION
 }
 
-function splitHeader(numbers: string): [string, string] {
+function splitHeader(numbers: string): [string[], string] {
     const headerEnd = numbers.indexOf('\n')
     const header = numbers.slice(2, headerEnd)
-    const delimiter = header.startsWith('[') ? header.slice(1, -1) : header
+    const delimiters = header.startsWith('[') ? header.slice(1, -1).split('][') : [header]
 
-    return [delimiter, numbers.slice(headerEnd + 1)]
+    return [delimiters, numbers.slice(headerEnd + 1)]
+}
+
+function splitOnEach(text: string, delimiters: string[]): string[] {
+    return delimiters.reduce(
+        (parts, delimiter) => parts.flatMap(part => part.split(delimiter)),
+        [text],
+    )
 }
