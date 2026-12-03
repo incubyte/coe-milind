@@ -9,5 +9,9 @@ describe('add', () => {
     it('should return same number for a single number string', () => {
         expect(add('7')).toBe(7)
     })
+
+    it('should return the sum of two numbers', () => {
+        expect(add('5,9')).toBe(14)
+    })
 })
 
