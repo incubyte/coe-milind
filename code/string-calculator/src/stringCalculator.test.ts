@@ -21,5 +21,9 @@ describe('add', () => {
     it('should return sum of multiple numbers', () => {
         expect(add('1,2,3,4,5')).toBe(15)
     })
+
+    it('should handle negative numbers', () => {
+        expect(add('-1,2,-3')).toBe(-2)
+    })
 })
 
