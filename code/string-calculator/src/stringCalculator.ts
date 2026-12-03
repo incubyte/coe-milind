@@ -1,6 +1,9 @@
 export function add(numbers: string): number {
     if (numbers === '') return 0
-   return numbers.split(',').reduce((sum, num) => sum + parseInt(num), 0)
 
+    const sum = numbers.split(',').reduce((sum, num) => {
+        return sum + Math.round(parseFloat(num) * 100);
+    }, 0)
+
+    return sum / 100
 }
-   
