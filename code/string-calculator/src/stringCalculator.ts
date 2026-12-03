@@ -8,12 +8,12 @@ export function add(numbers: unknown): number {
         ? [numbers[2], numbers.slice(4)]
         : [/[,\n]/, numbers]
 
-    return body.split(delimiter).reduce((sum, num) => {
-        const value = Number(num.trim())
-        if (value < 0) throw new Error(`negatives not allowed: ${value}`)
+    const values = body.split(delimiter)
+        .map(num => Number(num.trim()))
+        .filter(Number.isFinite)
 
-        return Number.isFinite(value)
-            ? sum + Math.round(value * PRECISION)
-            : sum
-    }, 0) / PRECISION
+    const negatives = values.filter(value => value < 0)
+    if (negatives.length) throw new Error(`negatives not allowed: ${negatives.join(', ')}`)
+
+    return values.reduce((sum, value) => sum + Math.round(value * PRECISION), 0) / PRECISION
 }
