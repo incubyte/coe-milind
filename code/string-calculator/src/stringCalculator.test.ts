@@ -95,5 +95,9 @@ describe('add', () => {
     it('should return 0 for number as input', () => {
         expect(add(123 as unknown as string)).toBe(0)
     })
+
+    it('shoudl return 0 for -0', () => {
+        expect(add('-0')).toBe(0)
+    })
 })
 
