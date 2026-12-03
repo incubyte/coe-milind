@@ -126,4 +126,8 @@ describe('add', () => {
     it('should sum numbers separated by several custom delimiters', () => {
         expect(add('//[*][%]\n1*2%3')).toBe(6)
     })
+
+    it('should match the longest delimiter first when delimiters overlap', () => {
+        expect(add('//[*][*%]\n1*%2*3')).toBe(6)
+    })
 })
