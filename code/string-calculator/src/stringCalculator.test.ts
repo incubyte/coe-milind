@@ -5,5 +5,9 @@ describe('add', () => {
     it('should return 0 for an empty string', () => {
         expect(add('')).toBe(0)
     })
+
+    it('should return same number for a single number string', () => {
+        expect(add('7')).toBe(7)
+    })
 })
 
