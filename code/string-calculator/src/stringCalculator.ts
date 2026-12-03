@@ -10,6 +10,7 @@ export function add(numbers: unknown): number {
 
     return body.split(delimiter).reduce((sum, num) => {
         const value = Number(num.trim())
+        if (value < 0) throw new Error(`negatives not allowed: ${value}`)
 
         return Number.isFinite(value)
             ? sum + Math.round(value * PRECISION)
