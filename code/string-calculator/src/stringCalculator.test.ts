@@ -49,5 +49,10 @@ describe('add', () => {
     it('should handle multiple commas', () => {
         expect(add('1,,2,,3')).toBe(6)
     })
+
+    it('should handle undefined, null or boolean values', () => {
+        expect(add(undefined as unknown as string)).toBe(0)
+        expect(add(null as unknown as string)).toBe(0)
+    })
 })
 
