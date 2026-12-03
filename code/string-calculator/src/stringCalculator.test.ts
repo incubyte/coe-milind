@@ -67,6 +67,8 @@ describe('add', () => {
 
     it('should handle with /n as a delimiter', () => {
         expect(add('1\n2,3')).toBe(6)
+        expect(add('1\n2\n3')).toBe(6)
+        expect(add('1,2\n3')).toBe(6)
     })
 })
 

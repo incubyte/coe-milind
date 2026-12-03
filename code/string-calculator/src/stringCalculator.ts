@@ -2,7 +2,7 @@ export function add(numbers: string): number {
     if (!numbers) return 0
 
     const sum = numbers
-        .split(',')
+        .split(/[,\n]/)
         .reduce((sum, num) => {
             const value = Number(num.trim())
 
@@ -13,3 +13,4 @@ export function add(numbers: string): number {
 
     return sum / 100
 }
+
