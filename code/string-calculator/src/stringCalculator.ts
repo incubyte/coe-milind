@@ -3,9 +3,12 @@ export function add(numbers: string): number {
 
     const sum = numbers
         .split(',')
-        .filter(num => num.trim() !== '')
         .reduce((sum, num) => {
-            return sum + Math.round(parseFloat(num) * 100)
+            const value = Number(num.trim())
+
+            if (!Number.isFinite(value)) return sum
+
+            return sum + Math.round(value * 100)
         }, 0)
 
     return sum / 100
