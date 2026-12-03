@@ -15,5 +15,7 @@ export function add(numbers: unknown): number {
     const negatives = values.filter(value => value < 0)
     if (negatives.length) throw new Error(`negatives not allowed: ${negatives.join(', ')}`)
 
-    return values.reduce((sum, value) => sum + Math.round(value * PRECISION), 0) / PRECISION
+    return values
+        .filter(value => value <= 1000)
+        .reduce((sum, value) => sum + Math.round(value * PRECISION), 0) / PRECISION
 }
