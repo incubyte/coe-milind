@@ -5,7 +5,7 @@ export function add(numbers: unknown): number {
     if (typeof numbers !== 'string' || !numbers) return 0
 
     const [delimiter, body] = numbers.startsWith('//')
-        ? [numbers[2], numbers.slice(4)]
+        ? splitHeader(numbers)
         : [/[,\n]/, numbers]
 
     const values = body.split(delimiter)
@@ -18,4 +18,12 @@ export function add(numbers: unknown): number {
     return values
         .filter(value => value <= 1000)
         .reduce((sum, value) => sum + Math.round(value * PRECISION), 0) / PRECISION
+}
+
+function splitHeader(numbers: string): [string, string] {
+    const headerEnd = numbers.indexOf('\n')
+    const header = numbers.slice(2, headerEnd)
+    const delimiter = header.startsWith('[') ? header.slice(1, -1) : header
+
+    return [delimiter, numbers.slice(headerEnd + 1)]
 }
