@@ -91,5 +91,9 @@ describe('add', () => {
     it('should handle string with numbers, array, boolean, object', () => {
         expect(add('1,2,3,[1,2],true,{}')).toBe(6)
     })
+
+    it('should return 0 for number as input', () => {
+        expect(add(123 as unknown as string)).toBe(0)
+    })
 })
 
