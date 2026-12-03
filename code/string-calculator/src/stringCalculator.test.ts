@@ -22,8 +22,8 @@ describe('add', () => {
         expect(add('1,2,3,4,5')).toBe(15)
     })
 
-    it('should handle negative numbers', () => {
-        expect(add('-1,2,-3')).toBe(-2)
+    it('should throw for a negative number', () => {
+        expect(() => add('1,-2')).toThrow('negatives not allowed: -2')
     })
 
     it('should handle numbers with spaces', () => {
@@ -66,7 +66,6 @@ describe('add', () => {
         expect(add('0.1,0.02,0.03')).toBe(0.15)
         expect(add('0.1,0.02,0.003')).toBe(0.123)
         expect(add('0.1,0.02,0.0003')).toBe(0.1203)
-        expect(add('0.1,0.02,-0.00003')).toBe(0.11997)
     })
 
     it('should handle with /n as a delimiter', () => {
