@@ -122,4 +122,8 @@ describe('add', () => {
     it('should sum numbers separated by a custom delimiter of any length', () => {
         expect(add('//[***]\n1***2***3')).toBe(6)
     })
+
+    it('should sum numbers separated by several custom delimiters', () => {
+        expect(add('//[*][%]\n1*2%3')).toBe(6)
+    })
 })
