@@ -1,6 +1,6 @@
+export function add(numbers: unknown): number {
+    if (typeof numbers !== 'string' || !numbers) return 0
 
-export function add(numbers: string): number {
-    if (!numbers) return 0
     const precision = 100000
 
     const sum = numbers
@@ -15,5 +15,6 @@ export function add(numbers: string): number {
 
     return sum / precision
 }
+
 
 
