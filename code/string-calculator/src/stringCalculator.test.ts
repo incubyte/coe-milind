@@ -80,5 +80,12 @@ describe('add', () => {
         expect(add('1\n\n2\n3')).toBe(6)
         expect(add('\n1\n2\n3')).toBe(6)
     })
+
+    it('should handle with objects, booleans and arrays as input', () => {
+        expect(add({} as unknown as string)).toBe(0)
+        expect(add([] as unknown as string)).toBe(0)
+        expect(add(true as unknown as string)).toBe(0)
+        expect(add(false as unknown as string)).toBe(0)
+    })
 })
 
