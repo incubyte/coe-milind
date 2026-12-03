@@ -96,8 +96,11 @@ describe('add', () => {
         expect(add(123 as unknown as string)).toBe(0)
     })
 
-    it('shoudl return 0 for -0', () => {
+    it('should return 0 for -0', () => {
         expect(add('-0')).toBe(0)
     })
-})
 
+    it('should handle huge numbers', () => {
+        expect(add('999999999,1')).toBe(1000000000)
+    })
+})
