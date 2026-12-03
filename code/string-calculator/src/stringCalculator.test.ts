@@ -66,6 +66,7 @@ describe('add', () => {
         expect(add('0.1,0.02,0.03')).toBe(0.15)
         expect(add('0.1,0.02,0.003')).toBe(0.123)
         expect(add('0.1,0.02,0.0003')).toBe(0.1203)
+        expect(add('0.1,0.02,-0.00003')).toBe(0.11997)
     })
 
     it('should handle with /n as a delimiter', () => {
