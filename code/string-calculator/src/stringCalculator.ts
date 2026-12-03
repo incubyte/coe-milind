@@ -29,7 +29,9 @@ function splitHeader(numbers: string): [string[], string] {
 }
 
 function splitOnEach(text: string, delimiters: string[]): string[] {
-    return delimiters.reduce(
+    const longestFirst = [...delimiters].sort((a, b) => b.length - a.length)
+
+    return longestFirst.reduce(
         (parts, delimiter) => parts.flatMap(part => part.split(delimiter)),
         [text],
     )
