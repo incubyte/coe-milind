@@ -73,5 +73,11 @@ describe('add', () => {
         expect(add('1\n2\n3')).toBe(6)
         expect(add('1,2\n3')).toBe(6)
     })
+
+    it('should handle with /n as a delimiter and empty lines', () => {
+        expect(add('1\n2\n\n3')).toBe(6)
+        expect(add('1\n\n2\n3')).toBe(6)
+        expect(add('\n1\n2\n3')).toBe(6)
+    })
 })
 
