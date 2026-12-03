@@ -26,6 +26,10 @@ describe('add', () => {
         expect(() => add('1,-2')).toThrow('negatives not allowed: -2')
     })
 
+    it('should list every negative number in the error', () => {
+        expect(() => add('-1,2,-3')).toThrow('negatives not allowed: -1, -3')
+    })
+
     it('should handle numbers with spaces', () => {
         expect(add(' 1 , 2 , 3 ')).toBe(6)
     })
