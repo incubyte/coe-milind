@@ -87,5 +87,9 @@ describe('add', () => {
         expect(add(true as unknown as string)).toBe(0)
         expect(add(false as unknown as string)).toBe(0)
     })
+
+    it('should handle string with numbers, array, boolean, object', () => {
+        expect(add('1,2,3,[1,2],true,{}')).toBe(6)
+    })
 })
 
