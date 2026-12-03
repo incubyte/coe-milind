@@ -23,3 +23,4 @@ I follow [GitHub Flow](https://docs.github.com/en/get-started/using-github/githu
 | Day | Topic | File |
 | --- | --- | --- |
 | 1 | Culture, XP, DORA & AI setup | [day-01-culture-xp-dora-ai.md](part-1/day-01-culture-xp-dora-ai.md) |
+| 2 | TDD in TypeScript | [day-02-tdd-typescript.md](part-1/day-02-tdd-typescript.md) |
