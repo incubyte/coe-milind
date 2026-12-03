@@ -41,5 +41,9 @@ describe('add', () => {
     it('should handle numbers with decimal points', () => {
         expect(add('0.1,0.2')).toBe(0.3)
     })
+
+    it('should handle trailing commas', () => {
+        expect(add('1,2,')).toBe(3)
+    })
 })
 
