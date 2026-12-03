@@ -25,5 +25,13 @@ describe('add', () => {
     it('should handle negative numbers', () => {
         expect(add('-1,2,-3')).toBe(-2)
     })
+
+    it('should handle numbers with spaces', () => {
+        expect(add(' 1 , 2 , 3 ')).toBe(6)
+    })
+
+    it('should handle large numbers', () => {
+        expect(add('1000,2000,3000')).toBe(6000)
+    })
 })
 
