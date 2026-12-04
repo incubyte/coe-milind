@@ -71,12 +71,16 @@ describe('checkEligibility', () => {
         })
 
         it('should throw PayerTimeoutError when the payer has not answered within the injected timeout', async () => {
-            const payerClient = new FakePayerClient([respondAfter(101, coverageAnswer(true))])
+            const payerClient = new FakePayerClient([
+                respondAfter(101, coverageAnswer(true)),
+                respondAfter(101, coverageAnswer(true)),
+                respondAfter(101, coverageAnswer(true)),
+            ])
             const { checkEligibility } = createEligibilityCheck(payerClient, { timeoutMs: 100 })
 
             const eligibility = checkEligibility('M123')
             const assertion = expect(eligibility).rejects.toThrow(PayerTimeoutError)
-            await vi.advanceTimersByTimeAsync(101)
+            await vi.advanceTimersByTimeAsync(300)
 
             await assertion
         })
