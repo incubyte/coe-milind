@@ -102,5 +102,16 @@ describe('checkEligibility', () => {
 
             await assertion
         })
+
+        it('should leave no pending timers after the payer answers in time', async () => {
+            const payerClient = new FakePayerClient([respondAfter(50, coverageAnswer(true))])
+            const { checkEligibility } = createEligibilityCheck(payerClient, { timeoutMs: 100 })
+
+            const eligibility = checkEligibility('M123')
+            await vi.advanceTimersByTimeAsync(50)
+            await eligibility
+
+            expect(vi.getTimerCount()).toBe(0)
+        })
     })
 })
