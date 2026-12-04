@@ -18,7 +18,7 @@ const DEFAULT_TIMEOUT_MS = 2000
 const DEFAULT_MAX_ATTEMPTS = 3
 
 export function createEligibilityCheck(payerClient: PayerClient, options: EligibilityOptions = {}) {
-    const { timeoutMs = DEFAULT_TIMEOUT_MS } = options
+    const { timeoutMs = DEFAULT_TIMEOUT_MS, maxAttempts = DEFAULT_MAX_ATTEMPTS } = options
 
     return {
         async checkEligibility(memberId: unknown): Promise<Coverage> {
@@ -28,7 +28,7 @@ export function createEligibilityCheck(payerClient: PayerClient, options: Eligib
                     return await askPayerOnce(memberId)
                 } catch (error) {
                     const isRetryable = error instanceof PayerTimeoutError || error instanceof PayerErrorPageError
-                    if (!isRetryable || attempt === DEFAULT_MAX_ATTEMPTS) {
+                    if (!isRetryable || attempt === maxAttempts) {
                         throw error
                     }
                 }
