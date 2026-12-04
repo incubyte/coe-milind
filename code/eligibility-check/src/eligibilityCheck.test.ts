@@ -21,4 +21,13 @@ describe('checkEligibility', () => {
 
         expect(await checkEligibility('M123')).toBe('not covered')
     })
+
+    it('should ask the payer about the exact member id it was given', async () => {
+        const payerClient = new FakePayerClient([coverageAnswer(true)])
+        const { checkEligibility } = createEligibilityCheck(payerClient)
+
+        await checkEligibility('M-00042')
+
+        expect(payerClient.calls).toEqual(['M-00042'])
+    })
 })
