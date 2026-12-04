@@ -125,18 +125,16 @@ describe('checkEligibility', () => {
 
     describe('with an error page', () => {
         it('should throw PayerErrorPageError when the payer responds with an html body', async () => {
-            const payerClient = new FakePayerClient([
-                { status: 200, contentType: 'text/html', body: '<html>Service Unavailable</html>' },
-            ])
+            const htmlBody: PayerResponse = { status: 200, contentType: 'text/html', body: '<html>Service Unavailable</html>' }
+            const payerClient = new FakePayerClient([htmlBody, htmlBody, htmlBody])
             const { checkEligibility } = createEligibilityCheck(payerClient)
 
             await expect(checkEligibility('M123')).rejects.toThrow(PayerErrorPageError)
         })
 
         it('should throw PayerErrorPageError when the payer responds with a non-ok status', async () => {
-            const payerClient = new FakePayerClient([
-                { status: 503, contentType: 'application/json', body: '{"error":"service unavailable"}' },
-            ])
+            const nonOkStatus: PayerResponse = { status: 503, contentType: 'application/json', body: '{"error":"service unavailable"}' }
+            const payerClient = new FakePayerClient([nonOkStatus, nonOkStatus, nonOkStatus])
             const { checkEligibility } = createEligibilityCheck(payerClient)
 
             await expect(checkEligibility('M123')).rejects.toThrow(PayerErrorPageError)
