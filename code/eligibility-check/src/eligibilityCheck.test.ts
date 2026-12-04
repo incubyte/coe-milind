@@ -107,6 +107,17 @@ describe('checkEligibility', () => {
             await assertion
         })
 
+        it('should throw PayerTimeoutError at 2001 ms when no timeout is injected', async () => {
+            const payerClient = new FakePayerClient([respondAfter(2001, coverageAnswer(true))])
+            const { checkEligibility } = createEligibilityCheck(payerClient, { maxAttempts: 1 })
+
+            const eligibility = checkEligibility('M123')
+            const assertion = expect(eligibility).rejects.toThrow(PayerTimeoutError)
+            await vi.advanceTimersByTimeAsync(2001)
+
+            await assertion
+        })
+
         it('should leave no pending timers after the payer answers in time', async () => {
             const payerClient = new FakePayerClient([respondAfter(50, coverageAnswer(true))])
             const { checkEligibility } = createEligibilityCheck(payerClient, { timeoutMs: 100 })
