@@ -9,12 +9,16 @@ export type Coverage = 'covered' | 'not covered'
 export function createEligibilityCheck(payerClient: PayerClient, options: EligibilityOptions = {}) {
     return {
         async checkEligibility(memberId: unknown): Promise<Coverage> {
-            if (typeof memberId !== 'string' || memberId.trim() === '') {
-                throw new Error('invalid member id')
-            }
+            assertValidMemberId(memberId)
             const response = await payerClient.fetchEligibility(memberId)
             return toCoverage(response)
         },
+    }
+}
+
+function assertValidMemberId(memberId: unknown): asserts memberId is string {
+    if (typeof memberId !== 'string' || memberId.trim() === '') {
+        throw new Error('invalid member id')
     }
 }
 
