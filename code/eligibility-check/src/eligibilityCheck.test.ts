@@ -80,5 +80,16 @@ describe('checkEligibility', () => {
 
             await assertion
         })
+
+        it('should still return the payer answer when it arrives just before the injected timeout', async () => {
+            const payerClient = new FakePayerClient([respondAfter(99, coverageAnswer(true))])
+            const { checkEligibility } = createEligibilityCheck(payerClient, { timeoutMs: 100 })
+
+            const eligibility = checkEligibility('M123')
+            const assertion = expect(eligibility).resolves.toBe('covered')
+            await vi.advanceTimersByTimeAsync(99)
+
+            await assertion
+        })
     })
 })
