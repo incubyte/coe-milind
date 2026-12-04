@@ -10,17 +10,21 @@ export class PayerTimeoutError extends Error {
     name = 'PayerTimeoutError'
 }
 
+const DEFAULT_TIMEOUT_MS = 2000
+
 export function createEligibilityCheck(payerClient: PayerClient, options: EligibilityOptions = {}) {
+    const { timeoutMs = DEFAULT_TIMEOUT_MS } = options
+
     return {
         async checkEligibility(memberId: unknown): Promise<Coverage> {
             assertValidMemberId(memberId)
-            const response = await withTimeout(payerClient.fetchEligibility(memberId), options.timeoutMs)
+            const response = await withTimeout(payerClient.fetchEligibility(memberId), timeoutMs)
             return toCoverage(response)
         },
     }
 }
 
-function withTimeout<T>(pending: Promise<T>, timeoutMs: number | undefined): Promise<T> {
+function withTimeout<T>(pending: Promise<T>, timeoutMs: number): Promise<T> {
     const timeout = new Promise<never>((_, reject) => {
         setTimeout(() => reject(new PayerTimeoutError('payer timed out')), timeoutMs)
     })
