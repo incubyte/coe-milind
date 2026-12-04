@@ -13,10 +13,10 @@ A service that takes a member ID and tells the caller whether the member is 'cov
 - [x] Does not call the payer when the member ID is invalid
 
 ## Slice 2: Slow payer (timeout)
-- [ ] Throws PayerTimeoutError when the payer has not answered within the injected timeout
-- [ ] Still returns the payer's answer when it arrives just before the injected timeout
-- [ ] Uses a 2000 ms timeout when no timeout is injected
-- [ ] Leaves no pending timers after the payer answers in time
+- [x] Throws PayerTimeoutError when the payer has not answered within the injected timeout
+- [x] Still returns the payer's answer when it arrives just before the injected timeout
+- [x] Uses a 2000 ms timeout when no timeout is injected
+- [x] Leaves no pending timers after the payer answers in time
 
 ## Slice 3: Error page
 - [ ] Throws PayerErrorPageError when the payer responds with an HTML body
