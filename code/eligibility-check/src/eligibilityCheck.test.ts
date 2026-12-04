@@ -14,4 +14,11 @@ describe('checkEligibility', () => {
 
         expect(await checkEligibility('M123')).toBe('covered')
     })
+
+    it('should return not covered when the payer answers that the member is not covered', async () => {
+        const payerClient = new FakePayerClient([coverageAnswer(false)])
+        const { checkEligibility } = createEligibilityCheck(payerClient)
+
+        expect(await checkEligibility('M123')).toBe('not covered')
+    })
 })
