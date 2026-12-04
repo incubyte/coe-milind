@@ -134,4 +134,28 @@ describe('checkEligibility', () => {
             await expect(checkEligibility('M123')).rejects.toThrow(PayerErrorPageError)
         })
     })
+
+    describe('with retries', () => {
+        beforeEach(() => {
+            vi.useFakeTimers()
+        })
+
+        afterEach(() => {
+            vi.useRealTimers()
+        })
+
+        it('should return the payer answer when a timeout is followed by a successful attempt', async () => {
+            const payerClient = new FakePayerClient([
+                respondAfter(101, coverageAnswer(true)),
+                coverageAnswer(true),
+            ])
+            const { checkEligibility } = createEligibilityCheck(payerClient, { timeoutMs: 100 })
+
+            const eligibility = checkEligibility('M123')
+            const assertion = expect(eligibility).resolves.toBe('covered')
+            await vi.advanceTimersByTimeAsync(100)
+
+            await assertion
+        })
+    })
 })
