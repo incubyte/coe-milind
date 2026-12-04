@@ -25,7 +25,7 @@ export function createEligibilityCheck(payerClient: PayerClient, options: Eligib
             try {
                 return await askPayerOnce(memberId)
             } catch (error) {
-                if (error instanceof PayerTimeoutError) {
+                if (error instanceof PayerTimeoutError || error instanceof PayerErrorPageError) {
                     return askPayerOnce(memberId)
                 }
                 throw error
