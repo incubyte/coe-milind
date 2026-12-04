@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { createEligibilityCheck, PayerTimeoutError } from './eligibilityCheck'
+import { createEligibilityCheck, PayerErrorPageError, PayerTimeoutError } from './eligibilityCheck'
 import type { PayerResponse } from './eligibilityCheck'
 import { FakePayerClient, respondAfter } from './fakePayerClient'
 
@@ -112,6 +112,17 @@ describe('checkEligibility', () => {
             await eligibility
 
             expect(vi.getTimerCount()).toBe(0)
+        })
+    })
+
+    describe('with an error page', () => {
+        it('should throw PayerErrorPageError when the payer responds with an html body', async () => {
+            const payerClient = new FakePayerClient([
+                { status: 200, contentType: 'text/html', body: '<html>Service Unavailable</html>' },
+            ])
+            const { checkEligibility } = createEligibilityCheck(payerClient)
+
+            await expect(checkEligibility('M123')).rejects.toThrow(PayerErrorPageError)
         })
     })
 })

@@ -10,6 +10,10 @@ export class PayerTimeoutError extends Error {
     name = 'PayerTimeoutError'
 }
 
+export class PayerErrorPageError extends Error {
+    name = 'PayerErrorPageError'
+}
+
 const DEFAULT_TIMEOUT_MS = 2000
 
 export function createEligibilityCheck(payerClient: PayerClient, options: EligibilityOptions = {}) {
