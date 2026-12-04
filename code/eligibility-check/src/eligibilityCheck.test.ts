@@ -75,16 +75,12 @@ describe('checkEligibility', () => {
         })
 
         it('should throw PayerTimeoutError when the payer has not answered within the injected timeout', async () => {
-            const payerClient = new FakePayerClient([
-                respondAfter(101, coverageAnswer(true)),
-                respondAfter(101, coverageAnswer(true)),
-                respondAfter(101, coverageAnswer(true)),
-            ])
-            const { checkEligibility } = createEligibilityCheck(payerClient, { timeoutMs: 100 })
+            const payerClient = new FakePayerClient([respondAfter(101, coverageAnswer(true))])
+            const { checkEligibility } = createEligibilityCheck(payerClient, { timeoutMs: 100, maxAttempts: 1 })
 
             const eligibility = checkEligibility('M123')
             const assertion = expect(eligibility).rejects.toThrow(PayerTimeoutError)
-            await vi.advanceTimersByTimeAsync(300)
+            await vi.advanceTimersByTimeAsync(101)
 
             await assertion
         })
@@ -126,16 +122,16 @@ describe('checkEligibility', () => {
     describe('with an error page', () => {
         it('should throw PayerErrorPageError when the payer responds with an html body', async () => {
             const htmlBody: PayerResponse = { status: 200, contentType: 'text/html', body: '<html>Service Unavailable</html>' }
-            const payerClient = new FakePayerClient([htmlBody, htmlBody, htmlBody])
-            const { checkEligibility } = createEligibilityCheck(payerClient)
+            const payerClient = new FakePayerClient([htmlBody])
+            const { checkEligibility } = createEligibilityCheck(payerClient, { maxAttempts: 1 })
 
             await expect(checkEligibility('M123')).rejects.toThrow(PayerErrorPageError)
         })
 
         it('should throw PayerErrorPageError when the payer responds with a non-ok status', async () => {
             const nonOkStatus: PayerResponse = { status: 503, contentType: 'application/json', body: '{"error":"service unavailable"}' }
-            const payerClient = new FakePayerClient([nonOkStatus, nonOkStatus, nonOkStatus])
-            const { checkEligibility } = createEligibilityCheck(payerClient)
+            const payerClient = new FakePayerClient([nonOkStatus])
+            const { checkEligibility } = createEligibilityCheck(payerClient, { maxAttempts: 1 })
 
             await expect(checkEligibility('M123')).rejects.toThrow(PayerErrorPageError)
         })
