@@ -9,7 +9,7 @@ export type Coverage = 'covered' | 'not covered'
 export function createEligibilityCheck(payerClient: PayerClient, options: EligibilityOptions = {}) {
     return {
         async checkEligibility(memberId: unknown): Promise<Coverage> {
-            if (typeof memberId !== 'string') {
+            if (typeof memberId !== 'string' || memberId === '') {
                 throw new Error('invalid member id')
             }
             const response = await payerClient.fetchEligibility(memberId)
