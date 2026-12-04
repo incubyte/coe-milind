@@ -23,13 +23,13 @@ A service that takes a member ID and tells the caller whether the member is 'cov
 - [x] Throws PayerErrorPageError when the payer responds with a non-OK status
 
 ## Slice 4: Retry rule
-- [ ] Returns the payer's answer when a timeout is followed by a successful attempt
-- [ ] Returns the payer's answer when an error page is followed by a successful attempt
-- [ ] Calls the payer 3 times in total when every attempt fails and no attempt count is injected
-- [ ] Calls the payer the injected number of times when every attempt fails
-- [ ] Throws the last attempt's domain error once all attempts have failed
-- [ ] Retries immediately with no delay between attempts
-- [ ] Calls the payer only once when the answer is 'not covered'
+- [x] Returns the payer's answer when a timeout is followed by a successful attempt
+- [x] Returns the payer's answer when an error page is followed by a successful attempt
+- [x] Calls the payer 3 times in total when every attempt fails and no attempt count is injected
+- [x] Calls the payer the injected number of times when every attempt fails
+- [x] Throws the last attempt's domain error once all attempts have failed
+- [x] Retries immediately with no delay between attempts
+- [x] Calls the payer only once when the answer is 'not covered'
 
 Note for the TDD planner: some Slice 4 behaviours may already pass once retry exists. These include "no retry on 'not covered'" (which follows from the success path) and "no payer call on an invalid member ID" (already covered in Slice 1). If a test passes with no new code, record that in the Day 3 notes. Don't fake a red/green cycle for it.
 
