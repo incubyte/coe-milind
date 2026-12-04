@@ -15,6 +15,7 @@ export class PayerErrorPageError extends Error {
 }
 
 const DEFAULT_TIMEOUT_MS = 2000
+const DEFAULT_MAX_ATTEMPTS = 3
 
 export function createEligibilityCheck(payerClient: PayerClient, options: EligibilityOptions = {}) {
     const { timeoutMs = DEFAULT_TIMEOUT_MS } = options
@@ -22,13 +23,15 @@ export function createEligibilityCheck(payerClient: PayerClient, options: Eligib
     return {
         async checkEligibility(memberId: unknown): Promise<Coverage> {
             assertValidMemberId(memberId)
-            try {
-                return await askPayerOnce(memberId)
-            } catch (error) {
-                if (error instanceof PayerTimeoutError || error instanceof PayerErrorPageError) {
-                    return askPayerOnce(memberId)
+            for (let attempt = 1; ; attempt++) {
+                try {
+                    return await askPayerOnce(memberId)
+                } catch (error) {
+                    const isRetryable = error instanceof PayerTimeoutError || error instanceof PayerErrorPageError
+                    if (!isRetryable || attempt === DEFAULT_MAX_ATTEMPTS) {
+                        throw error
+                    }
                 }
-                throw error
             }
         },
     }
