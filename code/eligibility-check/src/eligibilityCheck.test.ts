@@ -1,0 +1,17 @@
+import { describe, it, expect } from 'vitest'
+import { createEligibilityCheck } from './eligibilityCheck'
+import type { PayerResponse } from './eligibilityCheck'
+import { FakePayerClient } from './fakePayerClient'
+
+function coverageAnswer(isCovered: boolean): PayerResponse {
+    return { status: 200, contentType: 'application/json', body: JSON.stringify({ covered: isCovered }) }
+}
+
+describe('checkEligibility', () => {
+    it('should return covered when the payer answers that the member is covered', async () => {
+        const payerClient = new FakePayerClient([coverageAnswer(true)])
+        const { checkEligibility } = createEligibilityCheck(payerClient)
+
+        expect(await checkEligibility('M123')).toBe('covered')
+    })
+})
