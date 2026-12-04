@@ -10,7 +10,11 @@ export function createEligibilityCheck(payerClient: PayerClient, options: Eligib
     return {
         async checkEligibility(memberId: unknown): Promise<Coverage> {
             const response = await payerClient.fetchEligibility(memberId as string)
-            return JSON.parse(response.body).covered ? 'covered' : 'not covered'
+            return toCoverage(response)
         },
     }
+}
+
+function toCoverage(response: PayerResponse): Coverage {
+    return JSON.parse(response.body).covered ? 'covered' : 'not covered'
 }
