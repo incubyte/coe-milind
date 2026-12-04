@@ -14,10 +14,17 @@ export function createEligibilityCheck(payerClient: PayerClient, options: Eligib
     return {
         async checkEligibility(memberId: unknown): Promise<Coverage> {
             assertValidMemberId(memberId)
-            const response = await payerClient.fetchEligibility(memberId)
+            const response = await withTimeout(payerClient.fetchEligibility(memberId), options.timeoutMs)
             return toCoverage(response)
         },
     }
+}
+
+function withTimeout<T>(pending: Promise<T>, timeoutMs: number | undefined): Promise<T> {
+    const timeout = new Promise<never>((_, reject) => {
+        setTimeout(() => reject(new PayerTimeoutError('payer timed out')), timeoutMs)
+    })
+    return Promise.race([pending, timeout])
 }
 
 function assertValidMemberId(memberId: unknown): asserts memberId is string {
