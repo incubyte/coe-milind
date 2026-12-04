@@ -203,5 +203,19 @@ describe('checkEligibility', () => {
 
             await assertion
         })
+
+        it('should retry immediately with no delay between attempts', async () => {
+            const payerClient = new FakePayerClient([
+                respondAfter(101, coverageAnswer(true)),
+                coverageAnswer(true),
+            ])
+            const { checkEligibility } = createEligibilityCheck(payerClient, { timeoutMs: 100 })
+
+            const eligibility = checkEligibility('M123')
+            await vi.advanceTimersByTimeAsync(100)
+
+            expect(payerClient.calls).toHaveLength(2)
+            await eligibility
+        })
     })
 })
