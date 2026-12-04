@@ -170,5 +170,14 @@ describe('checkEligibility', () => {
 
             expect(await checkEligibility('M123')).toBe('covered')
         })
+
+        it('should call the payer 3 times in total when every attempt fails and no attempt count is injected', async () => {
+            const payerClient = new FakePayerClient([errorPage(), errorPage(), errorPage()])
+            const { checkEligibility } = createEligibilityCheck(payerClient)
+
+            await expect(checkEligibility('M123')).rejects.toThrow(PayerErrorPageError)
+
+            expect(payerClient.calls).toHaveLength(3)
+        })
     })
 })
