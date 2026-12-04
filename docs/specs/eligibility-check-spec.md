@@ -19,8 +19,8 @@ A service that takes a member ID and tells the caller whether the member is 'cov
 - [x] Leaves no pending timers after the payer answers in time
 
 ## Slice 3: Error page
-- [ ] Throws PayerErrorPageError when the payer responds with an HTML body
-- [ ] Throws PayerErrorPageError when the payer responds with a non-OK status
+- [x] Throws PayerErrorPageError when the payer responds with an HTML body
+- [x] Throws PayerErrorPageError when the payer responds with a non-OK status
 
 ## Slice 4: Retry rule
 - [ ] Returns the payer's answer when a timeout is followed by a successful attempt
