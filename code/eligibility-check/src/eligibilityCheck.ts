@@ -47,5 +47,8 @@ function assertValidMemberId(memberId: unknown): asserts memberId is string {
 }
 
 function toCoverage(response: PayerResponse): Coverage {
+    if (response.contentType.includes('text/html')) {
+        throw new PayerErrorPageError('payer returned an error page')
+    }
     return JSON.parse(response.body).covered ? 'covered' : 'not covered'
 }
