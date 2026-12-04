@@ -22,9 +22,20 @@ export function createEligibilityCheck(payerClient: PayerClient, options: Eligib
     return {
         async checkEligibility(memberId: unknown): Promise<Coverage> {
             assertValidMemberId(memberId)
-            const response = await withTimeout(payerClient.fetchEligibility(memberId), timeoutMs)
-            return toCoverage(response)
+            try {
+                return await askPayerOnce(memberId)
+            } catch (error) {
+                if (error instanceof PayerTimeoutError) {
+                    return askPayerOnce(memberId)
+                }
+                throw error
+            }
         },
+    }
+
+    async function askPayerOnce(memberId: string): Promise<Coverage> {
+        const response = await withTimeout(payerClient.fetchEligibility(memberId), timeoutMs)
+        return toCoverage(response)
     }
 }
 
