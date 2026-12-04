@@ -7,6 +7,10 @@ function coverageAnswer(isCovered: boolean): PayerResponse {
     return { status: 200, contentType: 'application/json', body: JSON.stringify({ covered: isCovered }) }
 }
 
+function errorPage(): PayerResponse {
+    return { status: 503, contentType: 'text/html', body: '<html>Service Unavailable</html>' }
+}
+
 describe('checkEligibility', () => {
     it('should return covered when the payer answers that the member is covered', async () => {
         const payerClient = new FakePayerClient([coverageAnswer(true)])
@@ -160,6 +164,13 @@ describe('checkEligibility', () => {
             await vi.advanceTimersByTimeAsync(100)
 
             await assertion
+        })
+
+        it('should return the payer answer when an error page is followed by a successful attempt', async () => {
+            const payerClient = new FakePayerClient([errorPage(), coverageAnswer(true)])
+            const { checkEligibility } = createEligibilityCheck(payerClient)
+
+            expect(await checkEligibility('M123')).toBe('covered')
         })
     })
 })
