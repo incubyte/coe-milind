@@ -30,4 +30,11 @@ describe('checkEligibility', () => {
 
         expect(payerClient.calls).toEqual(['M-00042'])
     })
+
+    it('should throw invalid member id when the member id is not a string', async () => {
+        const payerClient = new FakePayerClient([coverageAnswer(true)])
+        const { checkEligibility } = createEligibilityCheck(payerClient)
+
+        await expect(checkEligibility(42)).rejects.toThrow('invalid member id')
+    })
 })
