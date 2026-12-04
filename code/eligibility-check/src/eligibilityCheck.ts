@@ -23,16 +23,7 @@ export function createEligibilityCheck(payerClient: PayerClient, options: Eligib
     return {
         async checkEligibility(memberId: unknown): Promise<Coverage> {
             assertValidMemberId(memberId)
-            for (let attempt = 1; ; attempt++) {
-                try {
-                    return await askPayerOnce(memberId)
-                } catch (error) {
-                    const isRetryable = error instanceof PayerTimeoutError || error instanceof PayerErrorPageError
-                    if (!isRetryable || attempt === maxAttempts) {
-                        throw error
-                    }
-                }
-            }
+            return retry(() => askPayerOnce(memberId), maxAttempts)
         },
     }
 
@@ -40,6 +31,22 @@ export function createEligibilityCheck(payerClient: PayerClient, options: Eligib
         const response = await withTimeout(payerClient.fetchEligibility(memberId), timeoutMs)
         return toCoverage(response)
     }
+}
+
+async function retry<T>(attemptOnce: () => Promise<T>, maxAttempts: number): Promise<T> {
+    for (let attempt = 1; ; attempt++) {
+        try {
+            return await attemptOnce()
+        } catch (error) {
+            if (!isRetryable(error) || attempt === maxAttempts) {
+                throw error
+            }
+        }
+    }
+}
+
+function isRetryable(error: unknown): boolean {
+    return error instanceof PayerTimeoutError || error instanceof PayerErrorPageError
 }
 
 async function withTimeout<T>(pending: Promise<T>, timeoutMs: number): Promise<T> {
