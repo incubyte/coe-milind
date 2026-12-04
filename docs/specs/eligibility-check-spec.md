@@ -4,13 +4,13 @@
 A service that takes a member ID and tells the caller whether the member is 'covered' or 'not covered' by asking a payer client. It is built outside-in against a hand-written fake payer client, so no test ever makes a network call. It handles a slow payer (timeout), a payer that returns an error page, and retries those failures.
 
 ## Slice 1: Covered / not covered (walking skeleton)
-- [ ] Returns 'covered' when the payer answers that the member is covered
-- [ ] Returns 'not covered' when the payer answers that the member is not covered
-- [ ] Asks the payer about the exact member ID it was given
-- [ ] Throws 'invalid member id' when the member ID is not a string
-- [ ] Throws 'invalid member id' when the member ID is an empty string
-- [ ] Throws 'invalid member id' when the member ID is only whitespace
-- [ ] Does not call the payer when the member ID is invalid
+- [x] Returns 'covered' when the payer answers that the member is covered
+- [x] Returns 'not covered' when the payer answers that the member is not covered
+- [x] Asks the payer about the exact member ID it was given
+- [x] Throws 'invalid member id' when the member ID is not a string
+- [x] Throws 'invalid member id' when the member ID is an empty string
+- [x] Throws 'invalid member id' when the member ID is only whitespace
+- [x] Does not call the payer when the member ID is invalid
 
 ## Slice 2: Slow payer (timeout)
 - [ ] Throws PayerTimeoutError when the payer has not answered within the injected timeout
