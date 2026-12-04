@@ -6,6 +6,10 @@ export type EligibilityOptions = { timeoutMs?: number, maxAttempts?: number }
 
 export type Coverage = 'covered' | 'not covered'
 
+export class PayerTimeoutError extends Error {
+    name = 'PayerTimeoutError'
+}
+
 export function createEligibilityCheck(payerClient: PayerClient, options: EligibilityOptions = {}) {
     return {
         async checkEligibility(memberId: unknown): Promise<Coverage> {

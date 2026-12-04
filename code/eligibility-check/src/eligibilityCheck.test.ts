@@ -1,7 +1,7 @@
-import { describe, it, expect } from 'vitest'
-import { createEligibilityCheck } from './eligibilityCheck'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { createEligibilityCheck, PayerTimeoutError } from './eligibilityCheck'
 import type { PayerResponse } from './eligibilityCheck'
-import { FakePayerClient } from './fakePayerClient'
+import { FakePayerClient, respondAfter } from './fakePayerClient'
 
 function coverageAnswer(isCovered: boolean): PayerResponse {
     return { status: 200, contentType: 'application/json', body: JSON.stringify({ covered: isCovered }) }
@@ -59,5 +59,26 @@ describe('checkEligibility', () => {
         await expect(checkEligibility('')).rejects.toThrow('invalid member id')
 
         expect(payerClient.calls).toEqual([])
+    })
+
+    describe('with a slow payer', () => {
+        beforeEach(() => {
+            vi.useFakeTimers()
+        })
+
+        afterEach(() => {
+            vi.useRealTimers()
+        })
+
+        it('should throw PayerTimeoutError when the payer has not answered within the injected timeout', async () => {
+            const payerClient = new FakePayerClient([respondAfter(101, coverageAnswer(true))])
+            const { checkEligibility } = createEligibilityCheck(payerClient, { timeoutMs: 100 })
+
+            const eligibility = checkEligibility('M123')
+            const assertion = expect(eligibility).rejects.toThrow(PayerTimeoutError)
+            await vi.advanceTimersByTimeAsync(101)
+
+            await assertion
+        })
     })
 })
