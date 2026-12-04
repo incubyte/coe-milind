@@ -217,5 +217,14 @@ describe('checkEligibility', () => {
             expect(payerClient.calls).toHaveLength(2)
             await eligibility
         })
+
+        it('should call the payer only once when the answer is not covered', async () => {
+            const payerClient = new FakePayerClient([coverageAnswer(false), coverageAnswer(true)])
+            const { checkEligibility } = createEligibilityCheck(payerClient)
+
+            await checkEligibility('M123')
+
+            expect(payerClient.calls).toHaveLength(1)
+        })
     })
 })
