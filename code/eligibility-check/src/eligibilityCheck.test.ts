@@ -188,5 +188,20 @@ describe('checkEligibility', () => {
 
             expect(payerClient.calls).toHaveLength(5)
         })
+
+        it('should throw the last attempt domain error once all attempts have failed', async () => {
+            const payerClient = new FakePayerClient([
+                respondAfter(101, coverageAnswer(true)),
+                respondAfter(101, coverageAnswer(true)),
+                errorPage(),
+            ])
+            const { checkEligibility } = createEligibilityCheck(payerClient, { timeoutMs: 100 })
+
+            const eligibility = checkEligibility('M123')
+            const assertion = expect(eligibility).rejects.toThrow(PayerErrorPageError)
+            await vi.advanceTimersByTimeAsync(200)
+
+            await assertion
+        })
     })
 })
