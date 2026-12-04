@@ -91,5 +91,16 @@ describe('checkEligibility', () => {
 
             await assertion
         })
+
+        it('should use a 2000 ms timeout when no timeout is injected', async () => {
+            const payerClient = new FakePayerClient([respondAfter(1999, coverageAnswer(true))])
+            const { checkEligibility } = createEligibilityCheck(payerClient)
+
+            const eligibility = checkEligibility('M123')
+            const assertion = expect(eligibility).resolves.toBe('covered')
+            await vi.advanceTimersByTimeAsync(1999)
+
+            await assertion
+        })
     })
 })
