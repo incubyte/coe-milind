@@ -24,11 +24,16 @@ export function createEligibilityCheck(payerClient: PayerClient, options: Eligib
     }
 }
 
-function withTimeout<T>(pending: Promise<T>, timeoutMs: number): Promise<T> {
+async function withTimeout<T>(pending: Promise<T>, timeoutMs: number): Promise<T> {
+    let timer: ReturnType<typeof setTimeout> | undefined
     const timeout = new Promise<never>((_, reject) => {
-        setTimeout(() => reject(new PayerTimeoutError('payer timed out')), timeoutMs)
+        timer = setTimeout(() => reject(new PayerTimeoutError('payer timed out')), timeoutMs)
     })
-    return Promise.race([pending, timeout])
+    try {
+        return await Promise.race([pending, timeout])
+    } finally {
+        clearTimeout(timer)
+    }
 }
 
 function assertValidMemberId(memberId: unknown): asserts memberId is string {
