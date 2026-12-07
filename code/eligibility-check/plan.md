@@ -11,7 +11,7 @@ createBatchEligibilityCheck({ aetna: aetnaClient, cigna: cignaClient })
 ## Tests (smallest first)
 
 - [x] returns {} when the member list is empty (rule 4)
-- [ ] lists a covered member under its payer's covered list (rules 1, 2)
+- [x] lists a covered member under its payer's covered list (rules 1, 2)
 - [ ] lists a not-covered member under its payer's notCovered list (rule 2)
 - [ ] asks the payer named by each member's payerId and groups the results under that payer (rules 1, 2)
 - [ ] leaves out a configured payer that has no members in the list (rules 2, 4)
