@@ -17,7 +17,7 @@ createBatchEligibilityCheck({ aetna: aetnaClient, cigna: cignaClient })
 - [x] leaves out a configured payer that has no members in the list (rules 2, 4)
 - [x] keeps members in input order within a payer's group (rule 3)
 - [x] fails with 'invalid member id' when any member ID is invalid (rule 5)
-- [ ] fails with the payer's domain error when any payer check fails, passing the injected options to each check (rule 5)
+- [x] fails with the payer's domain error when any payer check fails, passing the injected options to each check (rule 5)
 
 ## Decisions
 
