@@ -249,4 +249,11 @@ describe('checkAll', () => {
         expect(await checkAll([{ memberId: 'M1', payerId: 'aetna' }]))
             .toEqual({ aetna: { covered: ['M1'], notCovered: [] } })
     })
+
+    it('should list a not-covered member under its payer\'s notCovered list', async () => {
+        const { checkAll } = createBatchEligibilityCheck({ aetna: new FakePayerClient([coverageAnswer(false)]) })
+
+        expect(await checkAll([{ memberId: 'M2', payerId: 'aetna' }]))
+            .toEqual({ aetna: { covered: [], notCovered: ['M2'] } })
+    })
 })
