@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { createEligibilityCheck, PayerErrorPageError, PayerTimeoutError } from './eligibilityCheck'
+import { createBatchEligibilityCheck, createEligibilityCheck, PayerErrorPageError, PayerTimeoutError } from './eligibilityCheck'
 import type { PayerResponse } from './eligibilityCheck'
 import { FakePayerClient, respondAfter } from './fakePayerClient'
 
@@ -233,5 +233,78 @@ describe('checkEligibility', () => {
 
             expect(payerClient.calls).toHaveLength(1)
         })
+    })
+})
+
+describe('checkAll', () => {
+    it('should return an empty result when the member list is empty', async () => {
+        const { checkAll } = createBatchEligibilityCheck({ aetna: new FakePayerClient([]) })
+
+        expect(await checkAll([])).toEqual({})
+    })
+
+    it('should list a covered member under its payer\'s covered list', async () => {
+        const { checkAll } = createBatchEligibilityCheck({ aetna: new FakePayerClient([coverageAnswer(true)]) })
+
+        expect(await checkAll([{ memberId: 'M1', payerId: 'aetna' }]))
+            .toEqual({ aetna: { covered: ['M1'], notCovered: [] } })
+    })
+
+    it('should list a not-covered member under its payer\'s notCovered list', async () => {
+        const { checkAll } = createBatchEligibilityCheck({ aetna: new FakePayerClient([coverageAnswer(false)]) })
+
+        expect(await checkAll([{ memberId: 'M2', payerId: 'aetna' }]))
+            .toEqual({ aetna: { covered: [], notCovered: ['M2'] } })
+    })
+
+    it('should ask the payer named by each member\'s payerId and group the results under that payer', async () => {
+        const { checkAll } = createBatchEligibilityCheck({
+            aetna: new FakePayerClient([coverageAnswer(true)]),
+            cigna: new FakePayerClient([coverageAnswer(false)]),
+        })
+
+        expect(await checkAll([{ memberId: 'M1', payerId: 'aetna' }, { memberId: 'M3', payerId: 'cigna' }]))
+            .toEqual({
+                aetna: { covered: ['M1'], notCovered: [] },
+                cigna: { covered: [], notCovered: ['M3'] },
+            })
+    })
+
+    it('should leave out a configured payer that has no members in the list', async () => {
+        const { checkAll } = createBatchEligibilityCheck({
+            aetna: new FakePayerClient([coverageAnswer(true)]),
+            cigna: new FakePayerClient([]),
+        })
+
+        expect(await checkAll([{ memberId: 'M1', payerId: 'aetna' }]))
+            .toEqual({ aetna: { covered: ['M1'], notCovered: [] } })
+    })
+
+    it('should keep members in input order within a payer\'s group', async () => {
+        const { checkAll } = createBatchEligibilityCheck({
+            aetna: new FakePayerClient([coverageAnswer(true), coverageAnswer(true)]),
+        })
+
+        expect(await checkAll([{ memberId: 'M2', payerId: 'aetna' }, { memberId: 'M1', payerId: 'aetna' }]))
+            .toEqual({ aetna: { covered: ['M2', 'M1'], notCovered: [] } })
+    })
+
+    it('should fail with invalid member id when any member ID is invalid', async () => {
+        const { checkAll } = createBatchEligibilityCheck({ aetna: new FakePayerClient([coverageAnswer(true)]) })
+
+        await expect(checkAll([{ memberId: 'M1', payerId: 'aetna' }, { memberId: '', payerId: 'aetna' }]))
+            .rejects.toThrow('invalid member id')
+    })
+
+    it('should fail with the payer\'s domain error when any payer check fails, passing the injected options to each check', async () => {
+        const cigna = new FakePayerClient([errorPage(), errorPage(), errorPage()])
+        const { checkAll } = createBatchEligibilityCheck(
+            { aetna: new FakePayerClient([coverageAnswer(true)]), cigna },
+            { maxAttempts: 1 },
+        )
+
+        await expect(checkAll([{ memberId: 'M1', payerId: 'aetna' }, { memberId: 'M3', payerId: 'cigna' }]))
+            .rejects.toThrow(PayerErrorPageError)
+        expect(cigna.calls).toEqual(['M3'])
     })
 })

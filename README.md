@@ -25,3 +25,4 @@ I follow [GitHub Flow](https://docs.github.com/en/get-started/using-github/githu
 | 1 | Culture, XP, DORA & AI setup | [day-01-culture-xp-dora-ai.md](part-1/day-01-culture-xp-dora-ai.md) |
 | 2 | TDD in TypeScript | [day-02-tdd-typescript.md](part-1/day-02-tdd-typescript.md) |
 | 3 | Test Doubles & Outside-in TDD | [day-03-test-doubles-outside-in.md](part-1/day-03-test-doubles-outside-in.md) |
+| 4 | TDD with AI | [day-04-tdd-with-ai.md](part-1/day-04-tdd-with-ai.md) |
