@@ -15,7 +15,7 @@ createBatchEligibilityCheck({ aetna: aetnaClient, cigna: cignaClient })
 - [x] lists a not-covered member under its payer's notCovered list (rule 2)
 - [x] asks the payer named by each member's payerId and groups the results under that payer (rules 1, 2)
 - [x] leaves out a configured payer that has no members in the list (rules 2, 4)
-- [ ] keeps members in input order within a payer's group (rule 3)
+- [x] keeps members in input order within a payer's group (rule 3)
 - [ ] fails with 'invalid member id' when any member ID is invalid (rule 5)
 - [ ] fails with the payer's domain error when any payer check fails, passing the injected options to each check (rule 5)
 
