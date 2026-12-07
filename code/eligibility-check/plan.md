@@ -14,9 +14,15 @@ createBatchEligibilityCheck({ aetna: aetnaClient, cigna: cignaClient })
 - [ ] lists a covered member under its payer's covered list (rules 1, 2)
 - [ ] lists a not-covered member under its payer's notCovered list (rule 2)
 - [ ] asks the payer named by each member's payerId and groups the results under that payer (rules 1, 2)
+- [ ] leaves out a configured payer that has no members in the list (rules 2, 4)
 - [ ] keeps members in input order within a payer's group (rule 3)
 - [ ] fails with 'invalid member id' when any member ID is invalid (rule 5)
-- [ ] fails with the payer's domain error when any payer check fails (rule 5)
+- [ ] fails with the payer's domain error when any payer check fails, passing the injected options to each check (rule 5)
+
+## Decisions
+
+- `createBatchEligibilityCheck(payers, options?)` lives in `src/eligibilityCheck.ts`. `options` is the single check's `{ timeoutMs, maxAttempts }` (defaults 2000 ms, 3), passed to every member's check. Tests show the options are passed through; they don't re-test timeout or retry.
+- Only payers that appear in the input get a key. Configured payers with no members are left out, so an empty list gives `{}`.
 
 ## Out of scope
 
