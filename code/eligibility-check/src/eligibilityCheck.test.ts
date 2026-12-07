@@ -256,4 +256,17 @@ describe('checkAll', () => {
         expect(await checkAll([{ memberId: 'M2', payerId: 'aetna' }]))
             .toEqual({ aetna: { covered: [], notCovered: ['M2'] } })
     })
+
+    it('should ask the payer named by each member\'s payerId and group the results under that payer', async () => {
+        const { checkAll } = createBatchEligibilityCheck({
+            aetna: new FakePayerClient([coverageAnswer(true)]),
+            cigna: new FakePayerClient([coverageAnswer(false)]),
+        })
+
+        expect(await checkAll([{ memberId: 'M1', payerId: 'aetna' }, { memberId: 'M3', payerId: 'cigna' }]))
+            .toEqual({
+                aetna: { covered: ['M1'], notCovered: [] },
+                cigna: { covered: [], notCovered: ['M3'] },
+            })
+    })
 })
