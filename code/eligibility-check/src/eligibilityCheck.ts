@@ -45,9 +45,12 @@ export function createBatchEligibilityCheck(payerClients: Record<string, PayerCl
             const result: BatchResult = {}
             for (const { memberId, payerId } of members) {
                 const coverage = await createEligibilityCheck(payerClients[payerId]).checkEligibility(memberId)
-                result[payerId] = coverage === 'covered'
-                    ? { covered: [memberId], notCovered: [] }
-                    : { covered: [], notCovered: [memberId] }
+                const group = result[payerId] ??= { covered: [], notCovered: [] }
+                if (coverage === 'covered') {
+                    group.covered.push(memberId)
+                } else {
+                    group.notCovered.push(memberId)
+                }
             }
             return result
         },
