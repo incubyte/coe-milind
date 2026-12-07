@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { createEligibilityCheck, PayerErrorPageError, PayerTimeoutError } from './eligibilityCheck'
+import { createBatchEligibilityCheck, createEligibilityCheck, PayerErrorPageError, PayerTimeoutError } from './eligibilityCheck'
 import type { PayerResponse } from './eligibilityCheck'
 import { FakePayerClient, respondAfter } from './fakePayerClient'
 
@@ -233,5 +233,13 @@ describe('checkEligibility', () => {
 
             expect(payerClient.calls).toHaveLength(1)
         })
+    })
+})
+
+describe('checkAll', () => {
+    it('should return an empty result when the member list is empty', async () => {
+        const { checkAll } = createBatchEligibilityCheck({ aetna: new FakePayerClient([]) })
+
+        expect(await checkAll([])).toEqual({})
     })
 })

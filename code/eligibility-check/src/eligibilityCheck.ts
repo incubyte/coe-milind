@@ -33,6 +33,20 @@ export function createEligibilityCheck(payerClient: PayerClient, options: Eligib
     }
 }
 
+export type BatchMember = { memberId: unknown, payerId: string }
+
+export type PayerGroup = { covered: string[], notCovered: string[] }
+
+export type BatchResult = Record<string, PayerGroup>
+
+export function createBatchEligibilityCheck(payerClients: Record<string, PayerClient>) {
+    return {
+        async checkAll(members: BatchMember[]): Promise<BatchResult> {
+            return {}
+        },
+    }
+}
+
 async function retry<T>(attemptOnce: () => Promise<T>, maxAttempts: number): Promise<T> {
     for (let attempt = 1; ; attempt++) {
         try {
