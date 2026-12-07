@@ -288,4 +288,11 @@ describe('checkAll', () => {
         expect(await checkAll([{ memberId: 'M2', payerId: 'aetna' }, { memberId: 'M1', payerId: 'aetna' }]))
             .toEqual({ aetna: { covered: ['M2', 'M1'], notCovered: [] } })
     })
+
+    it('should fail with invalid member id when any member ID is invalid', async () => {
+        const { checkAll } = createBatchEligibilityCheck({ aetna: new FakePayerClient([coverageAnswer(true)]) })
+
+        await expect(checkAll([{ memberId: 'M1', payerId: 'aetna' }, { memberId: '', payerId: 'aetna' }]))
+            .rejects.toThrow('invalid member id')
+    })
 })
