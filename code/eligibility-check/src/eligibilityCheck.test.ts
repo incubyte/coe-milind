@@ -269,4 +269,14 @@ describe('checkAll', () => {
                 cigna: { covered: [], notCovered: ['M3'] },
             })
     })
+
+    it('should leave out a configured payer that has no members in the list', async () => {
+        const { checkAll } = createBatchEligibilityCheck({
+            aetna: new FakePayerClient([coverageAnswer(true)]),
+            cigna: new FakePayerClient([]),
+        })
+
+        expect(await checkAll([{ memberId: 'M1', payerId: 'aetna' }]))
+            .toEqual({ aetna: { covered: ['M1'], notCovered: [] } })
+    })
 })
