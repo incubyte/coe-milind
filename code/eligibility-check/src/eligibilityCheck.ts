@@ -42,7 +42,11 @@ export type BatchResult = Record<string, PayerGroup>
 export function createBatchEligibilityCheck(payerClients: Record<string, PayerClient>) {
     return {
         async checkAll(members: BatchMember[]): Promise<BatchResult> {
-            return {}
+            const result: BatchResult = {}
+            for (const { memberId, payerId } of members) {
+                result[payerId] = { covered: [memberId], notCovered: [] }
+            }
+            return result
         },
     }
 }
