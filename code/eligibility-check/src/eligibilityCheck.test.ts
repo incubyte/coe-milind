@@ -297,12 +297,14 @@ describe('checkAll', () => {
     })
 
     it('should fail with the payer\'s domain error when any payer check fails, passing the injected options to each check', async () => {
+        const cigna = new FakePayerClient([errorPage(), errorPage(), errorPage()])
         const { checkAll } = createBatchEligibilityCheck(
-            { aetna: new FakePayerClient([coverageAnswer(true)]), cigna: new FakePayerClient([errorPage()]) },
+            { aetna: new FakePayerClient([coverageAnswer(true)]), cigna },
             { maxAttempts: 1 },
         )
 
         await expect(checkAll([{ memberId: 'M1', payerId: 'aetna' }, { memberId: 'M3', payerId: 'cigna' }]))
             .rejects.toThrow(PayerErrorPageError)
+        expect(cigna.calls).toEqual(['M3'])
     })
 })
