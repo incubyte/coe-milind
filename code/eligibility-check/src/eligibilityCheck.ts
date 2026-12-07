@@ -33,7 +33,7 @@ export function createEligibilityCheck(payerClient: PayerClient, options: Eligib
     }
 }
 
-export type BatchMember = { memberId: unknown, payerId: string }
+export type BatchMember = { memberId: string, payerId: string }
 
 export type PayerGroup = { covered: string[], notCovered: string[] }
 
