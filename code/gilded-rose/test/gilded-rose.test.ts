@@ -11,6 +11,15 @@ describe('Gilded Rose', () => {
     expect(item.quality).toBe(19)
   })
 
+  it('should still lower normal item quality by 1 on its last day before the sell date', () => {
+    const gildedRose = new GildedRose([new Item('+5 Dexterity Vest', 1, 20)])
+
+    const [item] = gildedRose.updateQuality()
+
+    expect(item.sellIn).toBe(0)
+    expect(item.quality).toBe(19)
+  })
+
   it('should lower quality by 2 for a normal item once its sell date has passed', () => {
     const gildedRose = new GildedRose([new Item('Elixir of the Mongoose', 0, 10)])
 
