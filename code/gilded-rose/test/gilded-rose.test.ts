@@ -69,4 +69,22 @@ describe('Gilded Rose', () => {
 
     expect(item.quality).toBe(50)
   })
+
+  it('should never change sellIn or quality for Sulfuras', () => {
+    const gildedRose = new GildedRose([new Item('Sulfuras, Hand of Ragnaros', 0, 80)])
+
+    const [item] = gildedRose.updateQuality()
+
+    expect(item.sellIn).toBe(0)
+    expect(item.quality).toBe(80)
+  })
+
+  it('should never change sellIn or quality for Sulfuras when its sellIn is already negative', () => {
+    const gildedRose = new GildedRose([new Item('Sulfuras, Hand of Ragnaros', -1, 80)])
+
+    const [item] = gildedRose.updateQuality()
+
+    expect(item.sellIn).toBe(-1)
+    expect(item.quality).toBe(80)
+  })
 })
