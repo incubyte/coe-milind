@@ -87,4 +87,37 @@ describe('Gilded Rose', () => {
     expect(item.sellIn).toBe(-1)
     expect(item.quality).toBe(80)
   })
+
+  it('should raise quality by 1 for backstage passes when more than 10 days remain', () => {
+    const gildedRose = new GildedRose([new Item('Backstage passes to a TAFKAL80ETC concert', 11, 20)])
+
+    const [item] = gildedRose.updateQuality()
+
+    expect(item.sellIn).toBe(10)
+    expect(item.quality).toBe(21)
+  })
+
+  it('should raise quality by 2 for backstage passes when 10 days remain', () => {
+    const gildedRose = new GildedRose([new Item('Backstage passes to a TAFKAL80ETC concert', 10, 20)])
+
+    const [item] = gildedRose.updateQuality()
+
+    expect(item.quality).toBe(22)
+  })
+
+  it('should raise quality by 2 for backstage passes when 6 days remain', () => {
+    const gildedRose = new GildedRose([new Item('Backstage passes to a TAFKAL80ETC concert', 6, 20)])
+
+    const [item] = gildedRose.updateQuality()
+
+    expect(item.quality).toBe(22)
+  })
+
+  it('should raise quality by 3 for backstage passes when 5 days remain', () => {
+    const gildedRose = new GildedRose([new Item('Backstage passes to a TAFKAL80ETC concert', 5, 20)])
+
+    const [item] = gildedRose.updateQuality()
+
+    expect(item.quality).toBe(23)
+  })
 })
