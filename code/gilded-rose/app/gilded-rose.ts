@@ -14,6 +14,7 @@ const ItemName = {
   AgedBrie: 'Aged Brie',
   BackstagePasses: 'Backstage passes to a TAFKAL80ETC concert',
   Sulfuras: 'Sulfuras, Hand of Ragnaros',
+  Conjured: 'Conjured Mana Cake',
 } as const;
 
 export class GildedRose {
@@ -39,6 +40,8 @@ export class GildedRose {
         return this.updateAgedBrie(item);
       case ItemName.BackstagePasses:
         return this.updateBackstagePass(item);
+      case ItemName.Conjured:
+        return this.updateConjuredItem(item);
       default:
         return this.updateNormalItem(item);
     }
@@ -67,6 +70,15 @@ export class GildedRose {
   }
 
   private updateNormalItem(item: Item) {
+    this.decreaseQuality(item);
+    item.sellIn = item.sellIn - 1;
+    if (item.sellIn < 0) {
+      this.decreaseQuality(item);
+    }
+  }
+
+  private updateConjuredItem(item: Item) {
+    this.decreaseQuality(item);
     this.decreaseQuality(item);
     item.sellIn = item.sellIn - 1;
     if (item.sellIn < 0) {
