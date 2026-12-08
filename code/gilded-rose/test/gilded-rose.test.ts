@@ -53,5 +53,20 @@ describe('Gilded Rose', () => {
     expect(item.sellIn).toBe(-1)
     expect(item.quality).toBe(12)
   })
-  
+
+  it('should never raise quality above 50 for Aged Brie', () => {
+    const gildedRose = new GildedRose([new Item('Aged Brie', 5, 50)])
+
+    const [item] = gildedRose.updateQuality()
+
+    expect(item.quality).toBe(50)
+  })
+
+  it('should never raise quality above 50 for Aged Brie once its sell date has passed', () => {
+    const gildedRose = new GildedRose([new Item('Aged Brie', 0, 49)])
+
+    const [item] = gildedRose.updateQuality()
+
+    expect(item.quality).toBe(50)
+  })
 })
