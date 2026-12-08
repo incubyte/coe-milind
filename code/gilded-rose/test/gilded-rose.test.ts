@@ -10,4 +10,13 @@ describe('Gilded Rose', () => {
     expect(item.sellIn).toBe(9);
     expect(item.quality).toBe(19);
   });
+
+  it('should lower quality by 2 for a normal item once its sell date has passed', () => {
+    const gildedRose = new GildedRose([new Item('Elixir of the Mongoose', 0, 10)]);
+
+    const [item] = gildedRose.updateQuality();
+
+    expect(item.sellIn).toBe(-1);
+    expect(item.quality).toBe(8);
+  });
 });
