@@ -120,4 +120,22 @@ describe('Gilded Rose', () => {
 
     expect(item.quality).toBe(23)
   })
+
+  it('should still raise quality by 3 for backstage passes on the last day before the concert', () => {
+    const gildedRose = new GildedRose([new Item('Backstage passes to a TAFKAL80ETC concert', 1, 20)])
+
+    const [item] = gildedRose.updateQuality()
+
+    expect(item.sellIn).toBe(0)
+    expect(item.quality).toBe(23)
+  })
+
+  it('should drop quality to 0 for backstage passes once the concert has passed', () => {
+    const gildedRose = new GildedRose([new Item('Backstage passes to a TAFKAL80ETC concert', 0, 20)])
+
+    const [item] = gildedRose.updateQuality()
+
+    expect(item.sellIn).toBe(-1)
+    expect(item.quality).toBe(0)
+  })
 })
