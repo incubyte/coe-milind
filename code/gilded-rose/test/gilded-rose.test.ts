@@ -138,4 +138,20 @@ describe('Gilded Rose', () => {
     expect(item.sellIn).toBe(-1)
     expect(item.quality).toBe(0)
   })
+
+  it('should never raise quality above 50 for backstage passes when 10 days remain', () => {
+    const gildedRose = new GildedRose([new Item('Backstage passes to a TAFKAL80ETC concert', 10, 49)])
+
+    const [item] = gildedRose.updateQuality()
+
+    expect(item.quality).toBe(50)
+  })
+
+  it('should never raise quality above 50 for backstage passes when 5 days remain', () => {
+    const gildedRose = new GildedRose([new Item('Backstage passes to a TAFKAL80ETC concert', 5, 48)])
+
+    const [item] = gildedRose.updateQuality()
+
+    expect(item.quality).toBe(50)
+  })
 })
