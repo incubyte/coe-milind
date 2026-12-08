@@ -1,22 +1,38 @@
-import { describe, expect, it } from 'vitest';
-import { GildedRose, Item } from '../app/gilded-rose';
+import { describe, expect, it } from 'vitest'
+import { GildedRose, Item } from '../app/gilded-rose'
 
 describe('Gilded Rose', () => {
   it('should lower sellIn and quality by 1 for a normal item after one day', () => {
-    const gildedRose = new GildedRose([new Item('+5 Dexterity Vest', 10, 20)]);
+    const gildedRose = new GildedRose([new Item('+5 Dexterity Vest', 10, 20)])
 
     const [item] = gildedRose.updateQuality();
 
-    expect(item.sellIn).toBe(9);
-    expect(item.quality).toBe(19);
+    expect(item.sellIn).toBe(9)
+    expect(item.quality).toBe(19)
   });
 
   it('should lower quality by 2 for a normal item once its sell date has passed', () => {
-    const gildedRose = new GildedRose([new Item('Elixir of the Mongoose', 0, 10)]);
+    const gildedRose = new GildedRose([new Item('Elixir of the Mongoose', 0, 10)])
 
     const [item] = gildedRose.updateQuality();
 
-    expect(item.sellIn).toBe(-1);
-    expect(item.quality).toBe(8);
+    expect(item.sellIn).toBe(-1)
+    expect(item.quality).toBe(8)
+  });
+
+  it('should never lower quality below 0 for a normal item', () => {
+    const gildedRose = new GildedRose([new Item('+5 Dexterity Vest', 5, 0)])
+
+    const [item] = gildedRose.updateQuality()
+
+    expect(item.quality).toBe(0)
+  });
+
+  it('should never lower quality below 0 for a normal item once its sell date has passed', () => {
+    const gildedRose = new GildedRose([new Item('Elixir of the Mongoose', 0, 1)])
+
+    const [item] = gildedRose.updateQuality()
+
+    expect(item.quality).toBe(0)
   });
 });
