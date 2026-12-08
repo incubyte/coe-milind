@@ -154,4 +154,15 @@ describe('Gilded Rose', () => {
 
     expect(item.quality).toBe(50)
   })
+
+  // Current behaviour, not the requirement: Conjured items should lose quality twice as fast.
+  // This test changes on purpose when the Conjured feature is added test-first.
+  it('should lower quality by 1 for Conjured items, the same as a normal item', () => {
+    const gildedRose = new GildedRose([new Item('Conjured Mana Cake', 3, 6)])
+
+    const [item] = gildedRose.updateQuality()
+
+    expect(item.sellIn).toBe(2)
+    expect(item.quality).toBe(5)
+  })
 })
