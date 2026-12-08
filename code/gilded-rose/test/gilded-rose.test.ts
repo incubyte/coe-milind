@@ -189,4 +189,13 @@ describe('Gilded Rose', () => {
     expect(item.sellIn).toBe(2)
     expect(item.quality).toBe(4)
   })
+
+  it('should lower quality by 4 for Conjured items once their sell date has passed', () => {
+    const gildedRose = new GildedRose([new Item('Conjured Mana Cake', 0, 10)])
+
+    const [item] = gildedRose.updateQuality()
+
+    expect(item.sellIn).toBe(-1)
+    expect(item.quality).toBe(6)
+  })
 })
