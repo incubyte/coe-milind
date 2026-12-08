@@ -45,24 +45,20 @@ export class GildedRose {
   }
 
   private updateAgedBrie(item: Item) {
-    if (item.quality < 50) {
-      item.quality = item.quality + 1
-    }
+    this.increaseQuality(item);
     item.sellIn = item.sellIn - 1;
-    if (item.sellIn < 0 && item.quality < 50) {
-      item.quality = item.quality + 1
+    if (item.sellIn < 0) {
+      this.increaseQuality(item);
     }
   }
 
   private updateBackstagePass(item: Item) {
-    if (item.quality < 50) {
-      item.quality = item.quality + 1
+    this.increaseQuality(item);
+    if (item.sellIn < 11) {
+      this.increaseQuality(item);
     }
-    if (item.sellIn < 11 && item.quality < 50) {
-      item.quality = item.quality + 1
-    }
-    if (item.sellIn < 6 && item.quality < 50) {
-      item.quality = item.quality + 1
+    if (item.sellIn < 6) {
+      this.increaseQuality(item);
     }
     item.sellIn = item.sellIn - 1;
     if (item.sellIn < 0) {
@@ -71,11 +67,21 @@ export class GildedRose {
   }
 
   private updateNormalItem(item: Item) {
-    if (item.quality > 0) {
-      item.quality = item.quality - 1
-    }
+    this.decreaseQuality(item);
     item.sellIn = item.sellIn - 1;
-    if (item.sellIn < 0 && item.quality > 0) {
+    if (item.sellIn < 0) {
+      this.decreaseQuality(item);
+    }
+  }
+
+  private increaseQuality(item: Item) {
+    if (item.quality < 50) {
+      item.quality = item.quality + 1
+    }
+  }
+
+  private decreaseQuality(item: Item) {
+    if (item.quality > 0) {
       item.quality = item.quality - 1
     }
   }
