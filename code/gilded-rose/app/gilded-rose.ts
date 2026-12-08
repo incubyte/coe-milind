@@ -32,10 +32,99 @@ export class GildedRose {
   }
 
   private updateItem(item: Item) {
-    if (item.name == ItemName.Sulfuras) {
-      return;
+    switch (item.name) {
+      case ItemName.Sulfuras:
+        return;
+      case ItemName.AgedBrie:
+        return this.updateAgedBrie(item);
+      case ItemName.BackstagePasses:
+        return this.updateBackstagePass(item);
+      default:
+        return this.updateNormalItem(item);
     }
+  }
 
+  private updateAgedBrie(item: Item) {
+    if (item.name != ItemName.AgedBrie && item.name != ItemName.BackstagePasses) {
+      if (item.quality > 0) {
+        item.quality = item.quality - 1
+      }
+    } else {
+      if (item.quality < 50) {
+        item.quality = item.quality + 1
+        if (item.name == ItemName.BackstagePasses) {
+          if (item.sellIn < 11) {
+            if (item.quality < 50) {
+              item.quality = item.quality + 1
+            }
+          }
+          if (item.sellIn < 6) {
+            if (item.quality < 50) {
+              item.quality = item.quality + 1
+            }
+          }
+        }
+      }
+    }
+    item.sellIn = item.sellIn - 1;
+    if (item.sellIn < 0) {
+      if (item.name != ItemName.AgedBrie) {
+        if (item.name != ItemName.BackstagePasses) {
+          if (item.quality > 0) {
+            item.quality = item.quality - 1
+          }
+        } else {
+          item.quality = item.quality - item.quality
+        }
+      } else {
+        if (item.quality < 50) {
+          item.quality = item.quality + 1
+        }
+      }
+    }
+  }
+
+  private updateBackstagePass(item: Item) {
+    if (item.name != ItemName.AgedBrie && item.name != ItemName.BackstagePasses) {
+      if (item.quality > 0) {
+        item.quality = item.quality - 1
+      }
+    } else {
+      if (item.quality < 50) {
+        item.quality = item.quality + 1
+        if (item.name == ItemName.BackstagePasses) {
+          if (item.sellIn < 11) {
+            if (item.quality < 50) {
+              item.quality = item.quality + 1
+            }
+          }
+          if (item.sellIn < 6) {
+            if (item.quality < 50) {
+              item.quality = item.quality + 1
+            }
+          }
+        }
+      }
+    }
+    item.sellIn = item.sellIn - 1;
+    if (item.sellIn < 0) {
+      if (item.name != ItemName.AgedBrie) {
+        if (item.name != ItemName.BackstagePasses) {
+          if (item.quality > 0) {
+            item.quality = item.quality - 1
+          }
+        } else {
+          item.quality = item.quality - item.quality
+        }
+      } else {
+        if (item.quality < 50) {
+          item.quality = item.quality + 1
+        }
+      }
+    }
+  }
+
+  private updateNormalItem(item: Item) {
     if (item.name != ItemName.AgedBrie && item.name != ItemName.BackstagePasses) {
       if (item.quality > 0) {
         item.quality = item.quality - 1
