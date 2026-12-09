@@ -36,7 +36,7 @@ _Notes from [Code As Documentation (Martin Fowler)](https://martinfowler.com/bli
 
 ## Practice: Gilded Rose kata
 
-Code: [code/gilded-rose](../code/gilded-rose) · Kata: [Gilded Rose (Coding Dojo)](https://codingdojo.org/kata/gilded-rose/)
+Code: [code/gilded-rose](../code/gilded-rose) · Kata: [Gilded Rose (Coding Dojo)](https://codingdojo.org/kata/gilded-rose/) · PR: [#6](https://github.com/incubyte/coe-milind/pull/6)
 
 I took the TypeScript files from the [kata repo](https://github.com/emilybache/GildedRose-Refactoring-Kata) and set them up with Vitest.
 
