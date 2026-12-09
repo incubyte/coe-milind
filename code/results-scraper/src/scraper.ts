@@ -26,6 +26,24 @@ export type Result = {
   status: string;
 };
 
-export async function scrapeResults(_page: Page): Promise<Result[]> {
-  return [];
+export async function scrapeResults(page: Page): Promise<Result[]> {
+  const table = page.getByRole('table', { name: 'Exam results' });
+
+  const headers = await table.getByRole('columnheader').allInnerTexts();
+  const nameColumn = headers.indexOf('Name');
+  const scoreColumn = headers.indexOf('Score');
+  const statusColumn = headers.indexOf('Status');
+
+  const dataRows = table.getByRole('row').filter({ has: page.getByRole('cell') });
+
+  const results: Result[] = [];
+  for (const row of await dataRows.all()) {
+    const cells = await row.getByRole('cell').allInnerTexts();
+    results.push({
+      name: cells[nameColumn],
+      score: Number(cells[scoreColumn]),
+      status: cells[statusColumn],
+    });
+  }
+  return results;
 }
