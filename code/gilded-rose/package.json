@@ -1,0 +1,20 @@
+{
+  "name": "gilded-rose",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest --passWithNoTests",
+    "test:run": "vitest run --passWithNoTests",
+    "coverage": "vitest run --coverage --passWithNoTests",
+    "golden-master": "tsx test/golden-master-text-test.ts",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm run test:run"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
