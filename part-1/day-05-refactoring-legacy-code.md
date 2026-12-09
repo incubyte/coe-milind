@@ -1,40 +1,34 @@
 # Part 1 · Day 5: Refactoring Legacy Code Safely
 
-**Date completed:** YYYY-MM-DD · **Time spent:** 3 hours
+Date completed: 2026-12-08 · Time spent: 5 hours
 
 ## Success criteria
 
 | Criterion | Done? | Evidence |
 |---|---|---|
-| Writes characterisation tests before changing code | Yes | [Characterisation tests](#exercise-characterisation-tests): 19 tests, 100% branch coverage, all committed before touching `gilded-rose.ts` |
-| Refactors in small green steps | No | [Refactoring](#exercise-refactor-in-small-green-steps) |
-| Adds a feature test-first to cleaned code | No | [Conjured items](#exercise-add-conjured-items-test-first) |
-| Uses AI suggestions without breaking tests | No | [AI use](#ai-use) |
-| Explains why the change was safe | No | [Reflection](#reflection) |
+| Writes characterisation tests before changing code | Yes | [Characterisation tests](#exercise-characterisation-tests): 19 tests, 100% branch coverage, committed before touching gilded-rose.ts |
+| Refactors in small green steps | Yes | [Refactoring](#exercise-refactor-in-small-green-steps): 9 steps, each committed green |
+| Adds a feature test-first to cleaned code | Yes | [Conjured items](#exercise-add-conjured-items-test-first): 2 red-green steps |
+| Uses AI suggestions without breaking tests | Yes | [AI use](#ai-use) |
+| Explains why the change was safe | Yes | [Reflection](#reflection) |
 
 ## Key learnings
 
 ### Legacy code is code without tests
 
-Gilded Rose works, but nothing tells me when I break it. Any change, even a "harmless" rename, is a guess. So the first job isn't to clean the code, it's to get tests around it.
-
-**Key takeaway:** Old or messy code isn't the problem. Code with no tests is, because I can't tell if a change broke something.
+Gilded Rose works, but nothing tells me when I break it. So the first job is to get tests around it, not to clean it.
 
 ### Characterisation tests
 
-These tests record what the code **does today**, not what it should do. If the code has a bug, the test expects the bug.
-
-- They pass straight away, so there is no red step. To prove a test can fail, I break the line it guards and check the right test goes red.
-- I pick values at the edges where behaviour changes: `sellIn` 0 and 1, 10 and 11, quality 0 and 50.
-- If a rule is checked in two places, it needs two tests. One test only protects one of them.
-
-**Key takeaway:** Lock in the current behaviour first, wrong parts included. Fixing behaviour comes later, test-first, as a separate change.
+They record what the code does today, bugs included. They pass straight away, so to prove a test can fail I break the line it guards and check that test goes red. I pick values where behaviour changes: sellIn 0 and 1, 10 and 11, quality 0 and 50.
 
 ### Small safe refactorings
 
-- **Extract function:**
-- **Rename:**
-- **Replace conditional with polymorphism:**
+- Extract function: moved the loop body into updateItem, and later the 50 cap and 0 floor into increaseQuality and decreaseQuality.
+- Rename: this.items[i] became item, and the name strings moved into an ItemName object.
+- Replace conditional with polymorphism: I stopped at a switch with one function per item. The kata says not to touch Item, and 4 item types don't need classes yet.
+
+One change, run everything, commit. If a step needs thinking, split it: copy first, then simplify.
 
 ### Code as documentation
 
@@ -42,9 +36,9 @@ _Notes from [Code As Documentation (Martin Fowler)](https://martinfowler.com/bli
 
 ## Practice: Gilded Rose kata
 
-**Code:** [code/gilded-rose](../code/gilded-rose) · **Kata:** [Gilded Rose (Coding Dojo)](https://codingdojo.org/kata/gilded-rose/)
+Code: [code/gilded-rose](../code/gilded-rose) · Kata: [Gilded Rose (Coding Dojo)](https://codingdojo.org/kata/gilded-rose/)
 
-I took only the TypeScript files from the [kata repo](https://github.com/emilybache/GildedRose-Refactoring-Kata): [app/gilded-rose.ts](../code/gilded-rose/app/gilded-rose.ts) (unchanged) and [test/golden-master-text-test.ts](../code/gilded-rose/test/golden-master-text-test.ts), and set them up with Vitest.
+I took the TypeScript files from the [kata repo](https://github.com/emilybache/GildedRose-Refactoring-Kata) and set them up with Vitest.
 
 ```bash
 cd code/gilded-rose
@@ -54,82 +48,116 @@ npm run coverage              # coverage report
 npm run golden-master -- 30   # print 30 days of output
 ```
 
-**What I noticed in the original code:**
+What I noticed in the original code:
 
-- **Rules are split by step, not by item.** Aged Brie's rule lives in three places: the daily change, aging `sellIn`, and the expired block.
-- **Lots of "not" checks.** "If not Brie and not a pass" makes me work out which items end up in each branch.
-- **Repeated checks.** "Is it Sulfuras" appears 3 times and `quality < 50` appears 4 times.
-- **Order matters.** `sellIn` goes down before the expired check, so an item with `sellIn` 0 is already expired on that update.
-- **`quality - quality`** is just a long way of writing `0`.
+- Rules are split by step, not by item. Aged Brie's rule is in three places.
+- Lots of "not" checks, like "not Brie and not a pass".
+- Repeated checks: "is it Sulfuras" 3 times, quality < 50 4 times.
+- sellIn goes down before the expired check, so sellIn 0 is already expired.
+- quality - quality is just 0.
 
 ## Exercise: characterisation tests
 
-**Tests:** [test/gilded-rose.test.ts](../code/gilded-rose/test/gilded-rose.test.ts)
+Tests: [test/gilded-rose.test.ts](../code/gilded-rose/test/gilded-rose.test.ts)
 
-- 19 tests, all green, **100% branch coverage** (35/35).
-- One `test:` commit per test, all before any change to `gilded-rose.ts`.
-- Expected values come from what the code does today. Where that's different from the requirements, I kept today's behaviour and listed it in [Open questions](#open-questions).
-
-### What I tested
+19 tests with 100% branch coverage, one commit per test, all before any change to the code.
 
 | Item | What I tested | Tests |
 |---|---|---|
-| Normal item | Goes down by 1 a day, by 2 after the sell date, never below 0 | 4 |
-| Aged Brie | Goes up by 1 a day, by 2 after the sell date, never above 50 | 4 |
+| Normal item | -1 a day, -2 after the sell date, never below 0 | 4 |
+| Aged Brie | +1 a day, +2 after the sell date, never above 50 | 4 |
 | Sulfuras | Never changes | 2 |
-| Backstage pass | Goes up by 1, 2 or 3 as the concert gets closer, drops to 0 after it, never above 50 | 8 |
-| Conjured | Works like a normal item for now (the real rule comes later) | 1 |
+| Backstage pass | +1, +2 or +3 as the concert nears, 0 after it, never above 50 | 8 |
+| Conjured | Same as a normal item for now | 1 |
 
-**Making sure the tests can fail:** these tests pass straight away, so I broke the code on purpose for each one. For example, I changed the normal item's `- 1` to `- 2` and checked that its test went red, then undid the change with `git restore`. Every test failed when its line was broken.
-
-### What coverage didn't tell me
-
-- **100% coverage doesn't mean every line is checked.** Coverage was already 100% before the `sellIn` 1 test. But changing the expired check from `< 0` to `< 1` still passed every test. Only breaking the code on purpose found that gap.
-- **Every test uses one item.** A bug in the loop, like only updating the first item, would pass all 19 tests. The golden master uses 9 items, so I run it before and after each refactoring.
-
-**Key takeaway:** Coverage shows what ran. Breaking the code shows what's actually tested.
+Coverage didn't tell me everything. It was 100% before I had a sellIn 1 test, yet changing < 0 to < 1 passed every test. Only breaking the code found that. Every test also uses one item, so I run the golden master (9 items) before and after each change too.
 
 ## Exercise: refactor in small green steps
 
-| # | Refactoring | Tests green? | Commit |
-|---|---|---|---|
-| 1 | | | |
+Code: [app/gilded-rose.ts](../code/gilded-rose/app/gilded-rose.ts)
+
+After each step I ran the type check, the tests and the 30-day golden master, broke the changed lines to check a test went red, then committed.
+
+| # | Refactoring | Commit |
+|---|---|---|
+| 1 | Use a local item instead of this.items[i] | 4b2ef47 |
+| 2 | Move item names into an ItemName object | 5a23ef1 |
+| 3 | Extract the loop body into updateItem | a6c1a37 |
+| 4 | Return early for Sulfuras | a2cf8dc |
+| 5 | switch on the name, one function per item, each a full copy of the old code | f11dcd2 |
+| 6 | Simplify updateAgedBrie | 0a872aa |
+| 7 | Simplify updateBackstagePass | 62d3dcb |
+| 8 | Simplify updateNormalItem | 3b1eb69 |
+| 9 | Extract increaseQuality and decreaseQuality | 5ca00fd |
+
+Copying the old code into each function first (step 5) can't change behaviour, so I could then simplify one item per commit.
+
+The split also opened gaps. A check that used to be shared, like sellIn < 0, became one copy per item, and each copy needs its own test. Breaking each line found 3 with no test:
+
+| Untested line | Test added | Commit |
+|---|---|---|
+| Aged Brie sellIn < 0 | Brie at sellIn 1 goes up by 1 | eb007cc |
+| Backstage pass first quality < 50 | Pass at 50 with 15 days left stays 50 | 0be836e |
+| Normal item sellIn < 0 | Normal item at sellIn 1 goes down by 1 | 3946d11 |
+
+All 3 pass on the original code too. Coverage was 100% throughout and didn't notice.
 
 ## Exercise: add Conjured items test-first
 
-_The failing test, the code that made it pass, and how the clean code made it easy._
+Rule: Conjured items lose quality twice as fast as normal items.
+
+| Step | Test | Red | Commit |
+|---|---|---|---|
+| 1 | Changed the Conjured test: (3, 6) → 4 | expected 5 to be 4 | e3c4d7d |
+| 2 | New test: (0, 10) → 6 | expected 7 to be 6 | 021a55b |
+
+```ts
+private updateConjuredItem(item: Item) {
+  this.decreaseQuality(item);
+  this.decreaseQuality(item);
+  item.sellIn = item.sellIn - 1;
+  if (item.sellIn < 0) {
+    this.decreaseQuality(item);
+    this.decreaseQuality(item);
+  }
+}
+```
+
+The clean code made this one new case and one new function, with the 0 floor already handled by decreaseQuality. In the original I'd have needed a "not Conjured" check in 3 places.
+
+The golden master only changed on the Conjured line. Breaking the new lines found the same sellIn 1 gap again, so I added a test for it (f65b9e8). That makes 24 tests in total.
 
 ## Reflection
 
-_How I knew it was safe to change the code (for the CoE call)._
+I knew each change was safe because:
+
+- The behaviour was locked in by tests before I changed anything, and I'd seen every test fail when its line was broken.
+- Each step was small enough that a red test pointed straight at the cause.
+- The golden master checked many items over 30 days, which the single-item tests don't.
+- After the split I broke each line again, since coverage alone missed 4 gaps.
+- Behaviour changes (Conjured) came only from a failing test, never during a refactoring.
 
 ## AI use
 
-**Characterisation tests (Claude Code):**
+I used Claude Code throughout.
 
-- **Explaining the code.** I asked it to explain the golden master output and `updateQuality`, then to check the output against the requirements. It found the Conjured gap and the unclear Aged Brie +2 rule.
-- **Writing tests.** I asked for one test at a time, in my order: normal items, Aged Brie, Sulfuras, backstage passes, Conjured. For each one it also broke the code to show the test could fail.
-- **What I corrected:**
-  - Its first "can it fail?" check changed the wrong line (a closing `}`), so the test stayed green and proved nothing. Now I look at the changed line before trusting a green result.
-  - For Sulfuras, its first break turned the check off for every item instead of on for Sulfuras, so the wrong tests failed. The wrong failures were the clue that the break was wrong, not the tests.
-- **Commits.** I made every commit myself and shortened its commit messages.
+Characterisation tests: It explained updateQuality and the golden master and checked them against the requirements. It found the Conjured gap and the unclear Aged Brie +2 rule.
 
-**Refactoring:** _which refactorings it suggested, which I accepted or rejected, and why._
 
 ## Open questions
 
-The code and the requirements don't match here, or the requirements don't say. I kept today's behaviour for all of these and won't change them while refactoring.
+I kept today's behaviour for all of these.
 
-| Behaviour | Code today | Requirements | My question |
+| Behaviour | Code today | Requirements | Question |
 |---|---|---|---|
-| Aged Brie after its sell date | +2 a day | Only "increases in quality the older it gets" | Is +2 intended, or copied from the "twice as fast" rule for normal items? |
-| Which items are Conjured | No Conjured code at all | "Conjured" items | Any name starting with "Conjured", or only "Conjured Mana Cake"? |
-| Quality over 50 to start with | Not fixed: Brie or a pass at 60 stays 60, a normal item at 60 goes to 59 | Never more than 50 | Can this happen, and should it be capped? |
-| Negative quality to start with | Not fixed: a normal item at −3 stays −3 | Never negative | Can this happen, and should it become 0? |
-| Sulfuras quality | Stays at whatever it starts with (30 stays 30) | Always 80 | Should the code force 80, or trust the input? |
-| Backstage pass on concert day | At `sellIn` 1 it still goes up by 3; at `sellIn` 0 it drops to 0 | "Drops to 0 after the concert" | Is `sellIn` 0 the concert day? If so, the pass is worth 0 on the day itself. |
+| Aged Brie after its sell date | +2 a day | Only "increases in quality the older it gets" | Is +2 intended? |
+| Which items are Conjured | Only "Conjured Mana Cake" | "Conjured" items | Any name starting with "Conjured"? |
+| Quality over 50 to start with | Brie or a pass at 60 stays 60 | Never more than 50 | Can it happen, and should it be capped? |
+| Negative quality to start with | A normal item at -3 stays -3 | Never negative | Can it happen, and should it become 0? |
+| Sulfuras quality | Stays as given (30 stays 30) | Always 80 | Force 80, or trust the input? |
+| Backstage pass on concert day | sellIn 0 drops to 0 | "Drops to 0 after the concert" | Is sellIn 0 the concert day? |
 
-I checked the over-50, negative and Sulfuras rows with a quick script against the original code. They aren't in the test suite.
+I checked the over-50, negative and Sulfuras rows with a quick script. They aren't in the test suite.
 
 ## Changes after review
 
