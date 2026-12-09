@@ -28,13 +28,14 @@ export type Result = {
 
 export async function scrapeResults(page: Page): Promise<Result[]> {
   const table = page.getByRole('table', { name: 'Exam results' });
+  const dataRows = table.getByRole('row').filter({ has: page.getByRole('cell') });
+
+  await dataRows.first().waitFor();
 
   const headers = await table.getByRole('columnheader').allInnerTexts();
   const nameColumn = headers.indexOf('Name');
   const scoreColumn = headers.indexOf('Score');
   const statusColumn = headers.indexOf('Status');
-
-  const dataRows = table.getByRole('row').filter({ has: page.getByRole('cell') });
 
   const results: Result[] = [];
   for (const row of await dataRows.all()) {
