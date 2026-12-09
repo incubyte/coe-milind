@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Results</title>
+</head>
+<body>
+  <script>
+    if (sessionStorage.getItem('loggedIn') !== 'yes') {
+      location.replace('login.html');
+    }
+  </script>
+
+  <h1>Results</h1>
+
+  <table>
+    <caption>Exam results</caption>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Score</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Asha</td>
+        <td>82</td>
+        <td>Pass</td>
+      </tr>
+      <tr>
+        <td>Ben</td>
+        <td>45</td>
+        <td>Fail</td>
+      </tr>
+      <tr>
+        <td>Chen</td>
+        <td>91</td>
+        <td>Pass</td>
+      </tr>
+      <tr>
+        <td>Dana</td>
+        <td>38</td>
+        <td>Fail</td>
+      </tr>
+    </tbody>
+  </table>
+</body>
+</html>
