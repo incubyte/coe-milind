@@ -19,3 +19,13 @@ export async function login(page: Page, credentials: Credentials): Promise<void>
     throw new Error(await errorMessage.innerText());
   }
 }
+
+export type Result = {
+  name: string;
+  score: number;
+  status: string;
+};
+
+export async function scrapeResults(_page: Page): Promise<Result[]> {
+  return [];
+}
