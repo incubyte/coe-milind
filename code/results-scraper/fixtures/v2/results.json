@@ -1,0 +1,6 @@
+[
+  { "name": "Asha", "score": 82, "status": "Pass" },
+  { "name": "Ben", "score": 45, "status": "Fail" },
+  { "name": "Chen", "score": 91, "status": "Pass" },
+  { "name": "Dana", "score": 38, "status": "Fail" }
+]

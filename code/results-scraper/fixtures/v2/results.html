@@ -42,28 +42,26 @@
         <th>Score</th>
       </tr>
     </thead>
-    <tbody>
-      <tr>
-        <td>Pass</td>
-        <td>Asha</td>
-        <td>82</td>
-      </tr>
-      <tr>
-        <td>Fail</td>
-        <td>Ben</td>
-        <td>45</td>
-      </tr>
-      <tr>
-        <td>Pass</td>
-        <td>Chen</td>
-        <td>91</td>
-      </tr>
-      <tr>
-        <td>Fail</td>
-        <td>Dana</td>
-        <td>38</td>
-      </tr>
-    </tbody>
+    <tbody></tbody>
   </table>
+
+  <script>
+    // Rows arrive late, from a real request, like a portal that loads data after the page.
+    setTimeout(async () => {
+      const response = await fetch('results.json');
+      const rows = await response.json();
+      const tbody = document.querySelector('table:last-of-type tbody');
+
+      for (const row of rows) {
+        const tr = document.createElement('tr');
+        for (const value of [row.status, row.name, row.score]) {
+          const td = document.createElement('td');
+          td.textContent = value;
+          tr.append(td);
+        }
+        tbody.append(tr);
+      }
+    }, 1000);
+  </script>
 </body>
 </html>
