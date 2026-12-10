@@ -1,11 +1,17 @@
 import { describe, it, expect } from 'vitest'
+import type { SQSEvent, SQSRecord } from 'aws-lambda'
 import { createSqsHandler } from './sqsHandler'
 import { createEligibilityCheck } from './eligibilityCheck'
+import type { PayerResponse } from './eligibilityCheck'
 import { FakePayerClient } from './fakePayerClient'
 import { FakeResultStore } from './fakeResultStore'
 
-function sqsEvent(...bodies: string[]) {
-    return { Records: bodies.map(body => ({ body })) }
+function coverageAnswer(isCovered: boolean): PayerResponse {
+    return { status: 200, contentType: 'application/json', body: JSON.stringify({ covered: isCovered }) }
+}
+
+function sqsEvent(...bodies: string[]): SQSEvent {
+    return { Records: bodies.map(body => ({ body }) as SQSRecord) } as SQSEvent
 }
 
 describe('sqsHandler', () => {
@@ -14,5 +20,16 @@ describe('sqsHandler', () => {
         const handler = createSqsHandler(checkEligibility, new FakeResultStore())
 
         expect(await handler(sqsEvent())).toEqual({ batchItemFailures: [] })
+    })
+
+    it("should save the coverage for the message's requestId", async () => {
+        const payerClient = new FakePayerClient([coverageAnswer(true)])
+        const { checkEligibility } = createEligibilityCheck(payerClient)
+        const store = new FakeResultStore()
+        const handler = createSqsHandler(checkEligibility, store)
+
+        await handler(sqsEvent(JSON.stringify({ requestId: 'R1', memberId: 'M123' })))
+
+        expect(store.saved).toEqual(new Map([['R1', 'covered']]))
     })
 })
