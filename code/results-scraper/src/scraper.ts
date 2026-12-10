@@ -11,9 +11,9 @@ export async function login(page: Page, credentials: Credentials): Promise<void>
   await page.getByRole('button', { name: 'Sign in' }).click();
 
   const resultsHeading = page.getByRole('heading', { name: 'Results' });
-  const errorMessage = page.getByRole('alert');
+  const errorMessage = page.getByRole('alert').filter({ hasText: /\S/ });
 
-  await resultsHeading.or(errorMessage).first().waitFor();
+  await resultsHeading.or(errorMessage).waitFor();
 
   if (await errorMessage.isVisible()) {
     throw new Error(await errorMessage.innerText());
@@ -30,9 +30,9 @@ export async function scrapeResults(page: Page): Promise<Result[]> {
   const table = page.getByRole('table', { name: 'Exam results' });
   const dataRows = table.getByRole('row').filter({ has: page.getByRole('cell') });
 
-  const errorMessage = page.getByRole('alert');
+  const errorMessage = page.getByRole('alert').filter({ hasText: /\S/ });
 
-  await dataRows.first().or(errorMessage).first().waitFor();
+  await dataRows.first().or(errorMessage).waitFor();
 
   if (await errorMessage.isVisible()) {
     throw new Error(await errorMessage.innerText());
