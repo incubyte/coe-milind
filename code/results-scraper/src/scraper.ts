@@ -30,7 +30,13 @@ export async function scrapeResults(page: Page): Promise<Result[]> {
   const table = page.getByRole('table', { name: 'Exam results' });
   const dataRows = table.getByRole('row').filter({ has: page.getByRole('cell') });
 
-  await dataRows.first().waitFor();
+  const errorMessage = page.getByRole('alert');
+
+  await dataRows.first().or(errorMessage).first().waitFor();
+
+  if (await errorMessage.isVisible()) {
+    throw new Error(await errorMessage.innerText());
+  }
 
   const headers = await table.getByRole('columnheader').allInnerTexts();
   const nameColumn = headers.indexOf('Name');
