@@ -33,3 +33,12 @@ for (const version of ['v1', 'v2']) {
     });
   });
 }
+
+test('throws when the v2 results fail to load', async ({ page }) => {
+  await page.route('**/v2/results.json', route => route.fulfill({ status: 500 }));
+
+  await page.goto('/v2/login.html');
+  await login(page, { username: 'demo', password: 'demo123' });
+
+  await expect(scrapeResults(page)).rejects.toThrow('Could not load results');
+});
