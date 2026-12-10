@@ -32,4 +32,11 @@ describe('sqsHandler', () => {
 
         expect(store.saved).toEqual(new Map([['R1', 'covered']]))
     })
+
+    it('should report a message whose body is not JSON as a batch item failure', async () => {
+        const { checkEligibility } = createEligibilityCheck(new FakePayerClient([]))
+        const handler = createSqsHandler(checkEligibility, new FakeResultStore())
+
+        expect(await handler(sqsEvent('not json'))).toEqual({ batchItemFailures: [{ itemIdentifier: 'msg-1' }] })
+    })
 })
