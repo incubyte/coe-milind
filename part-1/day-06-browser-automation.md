@@ -31,7 +31,7 @@ page.route let me fake a 500 in a couple of lines, no broken server needed. rout
 
 ## Exercises
 
-Code: [code/results-scraper](../code/results-scraper)
+Code: [code/results-scraper](../code/results-scraper) · PR: [#7](https://github.com/incubyte/coe-milind/pull/7)
 
 ```bash
 cd code/results-scraper
