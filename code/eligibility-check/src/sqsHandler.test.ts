@@ -11,7 +11,7 @@ function coverageAnswer(isCovered: boolean): PayerResponse {
 }
 
 function sqsEvent(...bodies: string[]): SQSEvent {
-    return { Records: bodies.map(body => ({ body }) as SQSRecord) } as SQSEvent
+    return { Records: bodies.map((body, i) => ({ messageId: `msg-${i + 1}`, body }) as SQSRecord) } as SQSEvent
 }
 
 describe('sqsHandler', () => {
