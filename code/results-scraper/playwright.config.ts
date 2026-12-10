@@ -13,7 +13,8 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   // Serves fixtures/ over real HTTP, so HAR recording sees network traffic.
-  webServer: {
+  // NO_SERVER=1 skips it, to prove a HAR replay needs no server.
+  webServer: process.env.NO_SERVER ? undefined : {
     command: `npx http-server fixtures -p ${PORT} -c-1 --silent`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
