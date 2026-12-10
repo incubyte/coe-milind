@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Sign in</title>
+</head>
+<body>
+  <h1>Sign in</h1>
+
+  <form>
+    <div class="field">
+      <label for="user-field">Username</label>
+      <input id="user-field" name="username">
+    </div>
+
+    <div class="field">
+      <label for="pass-field">Password</label>
+      <input id="pass-field" name="password" type="password">
+    </div>
+
+    <input type="submit" value="Sign in">
+  </form>
+
+  <p role="alert"></p>
+
+  <script>
+    const form = document.querySelector('form');
+    const alertBox = document.querySelector('[role="alert"]');
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      const username = document.getElementById('user-field').value;
+      const password = document.getElementById('pass-field').value;
+
+      if (username === 'demo' && password === 'demo123') {
+        sessionStorage.setItem('loggedIn', 'yes');
+        location.href = 'results.html';
+      } else {
+        alertBox.textContent = 'Invalid username or password';
+      }
+    });
+  </script>
+</body>
+</html>

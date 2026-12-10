@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Results</title>
+</head>
+<body>
+  <script>
+    if (sessionStorage.getItem('loggedIn') !== 'yes') {
+      location.replace('login.html');
+    }
+  </script>
+
+  <h1>Results</h1>
+
+  <table>
+    <caption>Upcoming exams</caption>
+    <thead>
+      <tr>
+        <th>Subject</th>
+        <th>Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Maths</td>
+        <td>2027-01-12</td>
+      </tr>
+      <tr>
+        <td>Physics</td>
+        <td>2027-01-15</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <table>
+    <caption>Exam results</caption>
+    <thead>
+      <tr>
+        <th>Status</th>
+        <th>Name</th>
+        <th>Score</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <p role="alert"></p>
+
+  <script>
+    // Rows arrive late, from a real request, like a portal that loads data after the page.
+    setTimeout(async () => {
+      const response = await fetch('results.json');
+      if (!response.ok) {
+        document.querySelector('[role="alert"]').textContent = 'Could not load results';
+        return;
+      }
+
+      const rows = await response.json();
+      const tbody = document.querySelector('table:last-of-type tbody');
+
+      for (const row of rows) {
+        const tr = document.createElement('tr');
+        for (const value of [row.status, row.name, row.score]) {
+          const td = document.createElement('td');
+          td.textContent = value;
+          tr.append(td);
+        }
+        tbody.append(tr);
+      }
+    }, 1000);
+  </script>
+</body>
+</html>
