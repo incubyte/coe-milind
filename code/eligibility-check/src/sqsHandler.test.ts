@@ -54,4 +54,17 @@ describe('sqsHandler', () => {
         expect(result).toEqual({ batchItemFailures: [{ itemIdentifier: 'msg-1' }] })
         expect(store.saved).toEqual(new Map([['R2', 'covered']]))
     })
+
+    it('should keep the stored result and not ask the payer again for a repeated request', async () => {
+        const store = new FakeResultStore()
+        store.saved.set('R1', 'not covered')
+        const payerClient = new FakePayerClient([coverageAnswer(true)])
+        const { checkEligibility } = createEligibilityCheck(payerClient)
+        const handler = createSqsHandler(checkEligibility, store)
+
+        await handler(sqsEvent(JSON.stringify({ requestId: 'R1', memberId: 'M123' })))
+
+        expect(store.saved).toEqual(new Map([['R1', 'not covered']]))
+        expect(payerClient.calls).toEqual([])
+    })
 })
