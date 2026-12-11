@@ -9,6 +9,8 @@
     "check": "npm run typecheck && npm run test:run"
   },
   "devDependencies": {
+    "@types/aws-lambda": "^8.10.164",
+    "@types/node": "^26.6.11",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }

@@ -28,3 +28,4 @@ I follow [GitHub Flow](https://docs.github.com/en/get-started/using-github/githu
 | 4 | TDD with AI | [day-04-tdd-with-ai.md](part-1/day-04-tdd-with-ai.md) |
 | 5 | Refactoring Legacy Code Safely | [day-05-refactoring-legacy-code.md](part-1/day-05-refactoring-legacy-code.md) |
 | 6 | Browser Automation Done Well | [day-06-browser-automation.md](part-1/day-06-browser-automation.md) |
+| 7 | Serverless & Queues | [day-07-serverless-queues.md](part-1/day-07-serverless-queues.md) |
