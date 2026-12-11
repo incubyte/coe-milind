@@ -39,4 +39,19 @@ describe('sqsHandler', () => {
 
         expect(await handler(sqsEvent('not json'))).toEqual({ batchItemFailures: [{ itemIdentifier: 'msg-1' }] })
     })
+
+    it('should report a message with an invalid member id and still save the other messages', async () => {
+        const payerClient = new FakePayerClient([coverageAnswer(true)])
+        const { checkEligibility } = createEligibilityCheck(payerClient)
+        const store = new FakeResultStore()
+        const handler = createSqsHandler(checkEligibility, store)
+
+        const result = await handler(sqsEvent(
+            JSON.stringify({ requestId: 'R1', memberId: '' }),
+            JSON.stringify({ requestId: 'R2', memberId: 'M123' }),
+        ))
+
+        expect(result).toEqual({ batchItemFailures: [{ itemIdentifier: 'msg-1' }] })
+        expect(store.saved).toEqual(new Map([['R2', 'covered']]))
+    })
 })
