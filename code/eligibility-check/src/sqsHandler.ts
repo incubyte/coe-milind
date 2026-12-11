@@ -8,18 +8,17 @@ export type ResultStore = { save(requestId: string, coverage: Coverage): Promise
 export function createSqsHandler(checkEligibility: CheckEligibility, resultStore: ResultStore) {
     return async (event: SQSEvent) => {
         const batchItemFailures: SQSBatchItemFailure[] = []
+
         for (const record of event.Records) {
-            let request
             try {
-                request = JSON.parse(record.body)
+                const { requestId, memberId } = JSON.parse(record.body)
+                const coverage = await checkEligibility(memberId)
+                await resultStore.save(requestId, coverage)
             } catch {
                 batchItemFailures.push({ itemIdentifier: record.messageId })
-                continue
             }
-            const { requestId, memberId } = request
-            const coverage = await checkEligibility(memberId)
-            await resultStore.save(requestId, coverage)
         }
+        
         return { batchItemFailures }
     }
 }
