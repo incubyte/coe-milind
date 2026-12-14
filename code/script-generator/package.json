@@ -1,0 +1,24 @@
+{
+  "name": "script-generator",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest",
+    "test:run": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm run test:run && npm run test:e2e",
+    "try:login": "node --env-file=.env src/tryLogin.ts",
+    "test:e2e": "playwright test",
+    "test:llm": "node --env-file=.env node_modules/@playwright/test/cli.js test exercise1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.12",
+    "http-server": "^14.1.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "openai": "^7.72.0"
+  }
+}
