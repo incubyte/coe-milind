@@ -25,6 +25,15 @@ export function openRouterModel(
         max_tokens: 2000,
       });
 
+      // OpenRouter also reports the billed cost in usage, as a check on our own sum.
+      const usage = response.usage as (OpenAI.CompletionUsage & { cost?: number }) | undefined;
+      console.log(JSON.stringify({
+        model: modelName,
+        prompt_tokens: usage?.prompt_tokens,
+        completion_tokens: usage?.completion_tokens,
+        openrouter_cost: usage?.cost,
+      }));
+
       const content = response.choices[0]?.message.content;
       if (!content) {
         throw new Error(`${modelName} returned an empty reply`);

@@ -61,7 +61,11 @@ npm test
 
 | Request | Model | Input tokens | Output tokens | Cost | Under 7¢? |
 | --- | --- | --- | --- | --- | --- |
-| | | | | | |
+| v1/login.html | anthropic/claude-haiku-5.5 | 869 | 200 | $0.0001869 (0.019¢) | ✅ |
+| v2/login.html | anthropic/claude-haiku-5.5 | 910 | 189 | $0.0001855 (0.019¢) | ✅ |
+
+Price from OpenRouter (2026-12-14): $0.10 per million input tokens, $0.50 per million output tokens.
+Cost = input × $0.0000001 + output × $0.0000005, e.g. v1: 869 × $0.0000001 + 200 × $0.0000005 = $0.0001869, the same as the `cost` OpenRouter reported in `usage`.
 
 ### Exercise 3: prompt caching before and after
 
