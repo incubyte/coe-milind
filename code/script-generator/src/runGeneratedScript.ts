@@ -13,6 +13,10 @@ export async function runGeneratedScript(generated: GeneratedScript, page: Page)
   const run = new AsyncFunction('page', generated.script);
 
   await page.goto(generated.targetUrl);
-  await run(page);
+  try {
+    await run(page);
+  } catch (error) {
+    return { passed: false, error: error instanceof Error ? error.message : String(error) };
+  }
   return { passed: true };
 }
