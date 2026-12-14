@@ -36,7 +36,7 @@ Caching only works when the fixed part of the prompt is above the model's minimu
 
 ## Exercises
 
-Code: [code/script-generator](../code/script-generator) · PR: <link>
+Code: [code/script-generator](../code/script-generator) · PR: [#9](https://github.com/incubyte/coe-milind/pull/9)
 
 ```bash
 cd code/script-generator
