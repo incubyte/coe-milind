@@ -19,3 +19,20 @@ test('passes a hand-written script that logs in on the v1 login page', async ({ 
   expect(result).toEqual({ passed: true });
   await expect(page.getByRole('heading', { name: 'Results' })).toBeVisible();
 });
+
+test('fails a script that uses a locator that is not on the page', async ({ page }) => {
+  // A missing element would otherwise wait for Playwright's 30s default.
+  page.setDefaultTimeout(1000);
+  const generated: GeneratedScript = {
+    script: "await page.getByLabel('Email').fill('demo@example.com');",
+    targetUrl: 'http://localhost:4321/v1/login.html',
+    locators: ["getByLabel('Email')"],
+  };
+
+  const result = await runGeneratedScript(generated, page);
+
+  expect(result).toEqual({
+    passed: false,
+    error: expect.stringContaining("getByLabel('Email')"),
+  });
+});
