@@ -71,4 +71,21 @@ describe('generateScript', () => {
     await expect(generateScript(savedPage, model))
       .rejects.toThrow(`Model reply is missing ${field}`);
   });
+
+  it.each([
+    { field: 'script', value: 123, error: 'Model reply has a script that is not a string' },
+    { field: 'targetUrl', value: 123, error: 'Model reply has a targetUrl that is not a string' },
+    { field: 'locators', value: 'x', error: 'Model reply has locators that are not a list' },
+  ])('rejects a reply where $field is $value', async ({ field, value, error }) => {
+    const generated: Record<string, unknown> = {
+      script: 'await page.goto(url);',
+      targetUrl: savedPage.url,
+      locators: [],
+      [field]: value,
+    };
+    const { model } = fakeModel(JSON.stringify(generated));
+
+    await expect(generateScript(savedPage, model))
+      .rejects.toThrow(error);
+  });
 });
