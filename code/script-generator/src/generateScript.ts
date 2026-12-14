@@ -1,0 +1,44 @@
+export type SavedPage = { url: string; html: string };
+
+export type Model = { complete(prompt: string): Promise<string> };
+
+export type GeneratedScript = { script: string; targetUrl: string; locators: string[] };
+
+export async function generateScript(savedPage: SavedPage, model: Model): Promise<GeneratedScript> {
+  const reply = await model.complete(buildPrompt(savedPage));
+  return parseReply(reply);
+}
+
+function parseReply(reply: string): GeneratedScript {
+  let parsed: Record<string, unknown>;
+  try {
+    parsed = JSON.parse(reply);
+  } catch {
+    throw new Error(`Model reply is not valid JSON: ${reply}`);
+  }
+
+  for (const field of ['script', 'targetUrl', 'locators']) {
+    if (parsed[field] === undefined) {
+      throw new Error(`Model reply is missing ${field}`);
+    }
+  }
+  return parsed as GeneratedScript;
+}
+
+function buildPrompt(savedPage: SavedPage): string {
+  return `Write a Playwright script for this saved page.
+
+Reply with only a JSON object, no other text, in this shape:
+{
+  "script": "the body of an async function that receives a Playwright page, as TypeScript",
+  "targetUrl": "the URL the script should open",
+  "locators": ["each Playwright locator the script uses, such as getByLabel('Username')"]
+}
+
+Prefer role and label locators over CSS selectors.
+
+Page URL: ${savedPage.url}
+
+Page HTML:
+${savedPage.html}`;
+}

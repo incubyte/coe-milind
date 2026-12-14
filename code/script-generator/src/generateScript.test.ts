@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+import { generateScript, type Model, type SavedPage } from './generateScript';
+
+const savedPage: SavedPage = {
+  url: 'http://localhost:4321/v1/login.html',
+  html: '<form><label for="username">Username</label><input id="username"></form>',
+};
+
+function fakeModel(reply: string) {
+  const prompts: string[] = [];
+  const model: Model = {
+    async complete(prompt) {
+      prompts.push(prompt);
+      return reply;
+    },
+  };
+  return { model, prompts };
+}
+
+describe('generateScript', () => {
+  it('sends the saved page url and html in the prompt', async () => {
+    const { model, prompts } = fakeModel(JSON.stringify({
+      script: 'await page.goto(url);',
+      targetUrl: savedPage.url,
+      locators: [],
+    }));
+
+    await generateScript(savedPage, model);
+
+    expect(prompts).toHaveLength(1);
+    expect(prompts[0]).toContain(savedPage.url);
+    expect(prompts[0]).toContain(savedPage.html);
+  });
+
+  it('returns the script, target url and locators from the model reply', async () => {
+    const generated = {
+      script: "await page.getByLabel('Username').fill('demo');",
+      targetUrl: savedPage.url,
+      locators: ["getByLabel('Username')"],
+    };
+    const { model } = fakeModel(JSON.stringify(generated));
+
+    const result = await generateScript(savedPage, model);
+
+    expect(result).toEqual(generated);
+  });
+
+  it('rejects a reply that is not valid JSON', async () => {
+    const { model } = fakeModel('Here is your script: await page.goto(url);');
+
+    await expect(generateScript(savedPage, model))
+      .rejects.toThrow('Model reply is not valid JSON');
+  });
+
+  it.each(['script', 'targetUrl', 'locators'])('rejects a reply without %s', async (field) => {
+    const generated: Record<string, unknown> = {
+      script: 'await page.goto(url);',
+      targetUrl: savedPage.url,
+      locators: [],
+    };
+    delete generated[field];
+    const { model } = fakeModel(JSON.stringify(generated));
+
+    await expect(generateScript(savedPage, model))
+      .rejects.toThrow(`Model reply is missing ${field}`);
+  });
+});
