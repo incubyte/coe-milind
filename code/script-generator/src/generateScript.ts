@@ -10,19 +10,24 @@ export async function generateScript(savedPage: SavedPage, model: Model): Promis
 }
 
 function parseReply(reply: string): GeneratedScript {
-  let parsed: Record<string, unknown>;
+  let parsed: unknown;
   try {
     parsed = JSON.parse(reply);
   } catch {
     throw new Error(`Model reply is not valid JSON: ${reply}`);
   }
 
+  if (parsed === null || Array.isArray(parsed) || typeof parsed !== 'object') {
+    throw new Error('Model reply is not a JSON object');
+  }
+  const fields = parsed as Record<string, unknown>;
+
   for (const field of ['script', 'targetUrl', 'locators']) {
-    if (parsed[field] === undefined) {
+    if (fields[field] === undefined) {
       throw new Error(`Model reply is missing ${field}`);
     }
   }
-  return parsed as GeneratedScript;
+  return fields as GeneratedScript;
 }
 
 function buildPrompt(savedPage: SavedPage): string {
