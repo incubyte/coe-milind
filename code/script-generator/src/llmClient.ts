@@ -1,7 +1,12 @@
 import OpenAI from 'openai';
+import type { ResponseFormatJSONSchema } from 'openai/resources/shared';
 import type { Model } from './generateScript';
 
-export function openRouterModel(modelName: string, apiKey = process.env.OPENROUTER_API_KEY): Model {
+export function openRouterModel(
+  modelName: string,
+  jsonSchema: ResponseFormatJSONSchema.JSONSchema,
+  apiKey = process.env.OPENROUTER_API_KEY,
+): Model {
   if (!apiKey) {
     throw new Error('OPENROUTER_API_KEY is not set');
   }
@@ -16,7 +21,7 @@ export function openRouterModel(modelName: string, apiKey = process.env.OPENROUT
       const response = await client.chat.completions.create({
         model: modelName,
         messages: [{ role: 'user', content: prompt }],
-        response_format: { type: 'json_object' },
+        response_format: { type: 'json_schema', json_schema: jsonSchema },
         max_tokens: 2000,
       });
 

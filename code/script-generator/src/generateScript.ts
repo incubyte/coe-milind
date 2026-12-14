@@ -27,6 +27,15 @@ function parseReply(reply: string): GeneratedScript {
       throw new Error(`Model reply is missing ${field}`);
     }
   }
+
+  for (const field of ['script', 'targetUrl']) {
+    if (typeof fields[field] !== 'string') {
+      throw new Error(`Model reply has a ${field} that is not a string`);
+    }
+  }
+  if (!Array.isArray(fields.locators)) {
+    throw new Error('Model reply has locators that are not a list');
+  }
   return fields as GeneratedScript;
 }
 
