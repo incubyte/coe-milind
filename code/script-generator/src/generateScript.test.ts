@@ -52,6 +52,13 @@ describe('generateScript', () => {
       .rejects.toThrow('Model reply is not valid JSON');
   });
 
+  it.each(['null', '[]', '"a script"'])('rejects a reply that is not an object: %s', async (reply) => {
+    const { model } = fakeModel(reply);
+
+    await expect(generateScript(savedPage, model))
+      .rejects.toThrow('Model reply is not a JSON object');
+  });
+
   it.each(['script', 'targetUrl', 'locators'])('rejects a reply without %s', async (field) => {
     const generated: Record<string, unknown> = {
       script: 'await page.goto(url);',
