@@ -1,6 +1,9 @@
 export type SavedPage = { url: string; html: string };
 
-export type Model = { complete(prompt: string): Promise<string> };
+// The system part never changes between pages, so a model client can cache it.
+export type Prompt = { system: string; user: string };
+
+export type Model = { complete(prompt: Prompt): Promise<string> };
 
 export type GeneratedScript = { script: string; targetUrl: string; locators: string[] };
 
@@ -39,8 +42,7 @@ function parseReply(reply: string): GeneratedScript {
   return fields as GeneratedScript;
 }
 
-function buildPrompt(savedPage: SavedPage): string {
-  return `Write a Playwright script for this saved page.
+const INSTRUCTIONS = `Write a Playwright script for the saved page the user sends.
 
 Reply with only a JSON object, no other text, in this shape:
 {
@@ -49,10 +51,14 @@ Reply with only a JSON object, no other text, in this shape:
   "locators": ["each Playwright locator the script uses, such as getByLabel('Username')"]
 }
 
-Prefer role and label locators over CSS selectors.
+Prefer role and label locators over CSS selectors.`;
 
-Page URL: ${savedPage.url}
+function buildPrompt(savedPage: SavedPage): Prompt {
+  return {
+    system: INSTRUCTIONS,
+    user: `Page URL: ${savedPage.url}
 
 Page HTML:
-${savedPage.html}`;
+${savedPage.html}`,
+  };
 }

@@ -18,9 +18,17 @@ export function openRouterModel(
 
   return {
     async complete(prompt) {
+      // Anthropic models only cache what is marked; cache_control isn't in the OpenAI types.
+      const systemPart = modelName.startsWith('anthropic/')
+        ? { type: 'text' as const, text: prompt.system, cache_control: { type: 'ephemeral' } }
+        : { type: 'text' as const, text: prompt.system };
+
       const response = await client.chat.completions.create({
         model: modelName,
-        messages: [{ role: 'user', content: prompt }],
+        messages: [
+          { role: 'system', content: [systemPart] },
+          { role: 'user', content: prompt.user },
+        ],
         response_format: { type: 'json_schema', json_schema: jsonSchema },
         max_tokens: 2000,
       });
@@ -31,6 +39,7 @@ export function openRouterModel(
         model: modelName,
         prompt_tokens: usage?.prompt_tokens,
         completion_tokens: usage?.completion_tokens,
+        cached_tokens: usage?.prompt_tokens_details?.cached_tokens,
         openrouter_cost: usage?.cost,
       }));
 

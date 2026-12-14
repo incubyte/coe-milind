@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { generateScript, type Model, type SavedPage } from './generateScript';
+import { generateScript, type Model, type Prompt, type SavedPage } from './generateScript';
 
 const savedPage: SavedPage = {
   url: 'http://localhost:4321/v1/login.html',
@@ -7,7 +7,7 @@ const savedPage: SavedPage = {
 };
 
 function fakeModel(reply: string) {
-  const prompts: string[] = [];
+  const prompts: Prompt[] = [];
   const model: Model = {
     async complete(prompt) {
       prompts.push(prompt);
@@ -18,7 +18,7 @@ function fakeModel(reply: string) {
 }
 
 describe('generateScript', () => {
-  it('sends the saved page url and html in the prompt', async () => {
+  it('sends the fixed instructions as the system message and the saved page as the user message', async () => {
     const { model, prompts } = fakeModel(JSON.stringify({
       script: 'await page.goto(url);',
       targetUrl: savedPage.url,
@@ -28,8 +28,11 @@ describe('generateScript', () => {
     await generateScript(savedPage, model);
 
     expect(prompts).toHaveLength(1);
-    expect(prompts[0]).toContain(savedPage.url);
-    expect(prompts[0]).toContain(savedPage.html);
+    expect(prompts[0].system).toContain('Write a Playwright script');
+    expect(prompts[0].system).not.toContain(savedPage.url);
+    expect(prompts[0].system).not.toContain(savedPage.html);
+    expect(prompts[0].user).toContain(savedPage.url);
+    expect(prompts[0].user).toContain(savedPage.html);
   });
 
   it('returns the script, target url and locators from the model reply', async () => {
