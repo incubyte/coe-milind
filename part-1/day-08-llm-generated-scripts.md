@@ -1,37 +1,38 @@
 # Part 1 · Day 8 - LLM-Generated Scripts & Cost
 
-**Date completed:** YYYY-MM-DD · **Time spent:** ~<hours>
+**Date completed:** 2026-12-14 · **Time spent:** 7 hours
 
 ## Success criteria
+
 | Criterion (copied from the planner) | Done? | Evidence (link or section below) |
 | --- | --- | --- |
-| Generates a Playwright script from a saved page as structured output | | [Practice](#practice-generator-from-a-saved-page) |
-| Validates generated scripts before real use | | [Validating generated scripts](#validating-generated-scripts) · [Exercise 1](#exercise-1-run-generated-scripts-against-day-6-fixtures) |
-| Picks a model by task and escalates on failure | | [Choosing a model by task](#choosing-a-model-by-task) |
-| Logs tokens and cost per request against a budget | | [Exercise 2](#exercise-2-tokens-and-cost-per-request) |
-| Cuts cost with prompt caching | | [Exercise 3](#exercise-3-prompt-caching-before-and-after) |
+| Generates a Playwright script from a saved page as structured output | Yes | [Practice](#practice-generator-from-a-saved-page) |
+| Validates generated scripts before real use | Yes | [Validating generated scripts](#validating-generated-scripts) · [Exercise 1](#exercise-1-run-generated-scripts-against-day-6-fixtures) |
+| Picks a model by task and escalates on failure | Partly, compared models but no escalation | [Choosing a model by task](#choosing-a-model-by-task) |
+| Logs tokens and cost per request against a budget | Yes | [Exercise 2](#exercise-2-tokens-and-cost-per-request) |
+| Cuts cost with prompt caching | Tried, saved nothing | [Exercise 3](#exercise-3-prompt-caching-before-and-after) |
 
 ## Key learnings
 
 ### Prompting with page structure
 
-<!-- what part of the saved page goes in the prompt and why (HTML, accessibility tree, trimmed DOM) -->
+The prompt has two parts. A system message holds the fixed instructions, which are the same for every page. A user message holds the saved page. The Day 6 fixtures are small, so sending the whole HTML was fine. A real portal page would need trimming first to keep the token count down.
 
 ### Structured outputs
 
-<!-- a fixed schema so the model returns the script and its metadata, not free text -->
+I asked for JSON with three fields: the script, the target URL and the locators it uses. OpenRouter's json_schema response format with strict mode makes the model stick to that shape. I still parse and check the reply myself, because not every model honours the schema. A reply is rejected if it isn't JSON, isn't an object, misses a field or has a field of the wrong type.
 
 ### Validating generated scripts
 
-<!-- lint, type check and a dry run against a fixture before any real use -->
+A generated script is untrusted code, so it gets a dry run before any real use. The runner opens the target URL on a fixture page, runs the script and returns pass or fail with the error. A failing script is reported instead of crashing the run. I did not add a lint or type check step for the generated code.
 
 ### Choosing a model by task
 
-<!-- small fast model first, larger model only when validation fails -->
+Generating a login script from a small page is an easy task, and a free model did it as well as Haiku. Haiku added an extra sessionStorage check that depends on how the page works inside, which is less stable. The free model's real limit was its rate limit, not its quality. I didn't build escalation to a larger model, since nothing failed.
 
 ### Prompt caching and batch pricing
 
-<!-- caching the fixed part of the prompt, batch pricing for repeated prompts -->
+Caching only works when the fixed part of the prompt is above the model's minimum size. My fixed instructions are about 150 tokens, which is too small, so nothing was cached. Caching would matter with a long fixed part, like worked examples in the prompt. I didn't try batch pricing.
 
 ## Exercises
 
@@ -40,66 +41,70 @@ Code: [code/script-generator](../code/script-generator) · PR: <link>
 ```bash
 cd code/script-generator
 npm install
-npm test
+npm run check
 ```
+
+Result: type check is clean, 12 unit tests and 2 Playwright runner tests pass. Unit tests use a fake model, so they make no network calls and cost nothing. npm run test:llm runs the real model against the fixtures and is skipped when there is no API key.
 
 ### Practice: generator from a saved page
 
-<!-- takes a saved page and returns a Playwright script as structured output -->
+generateScript takes a saved page and a model and returns the script, target URL and locators. The model is an interface, so tests pass a fake and the real one is an OpenRouter client.
+
+First real calls:
+
+| Model | What it returned |
+| --- | --- |
+| Haiku (picked by accident through a typo in the env variable name) | Valid JSON, label and role locators, a wait for the URL, plus a sessionStorage check |
+| Muse Ember (free) | Same locators, shorter script, no extra check |
+
+Commits: 4cbffe2, 5c50c43 → 9a9b4d9, 3ab3e47 → 6c92e12
 
 ### Exercise 1: run generated scripts against Day 6 fixtures
 
-<!-- each generated script run against the Day 6 fixtures, pass or fail recorded -->
+The Playwright config serves the Day 6 fixtures locally, and each generated script runs against them.
 
 | Fixture | Model | Lint / type check | Dry run | Pass? |
 | --- | --- | --- | --- | --- |
-| | | | | |
+| v1/login.html | Muse Ember (free) | Not run | Passed | Yes |
+| v2/login.html (redesign) | Muse Ember (free) | Not run | Passed | Yes |
+
+The v1 script added its own page.goto, which does no harm. On v2 the same locators survived the redesign, which is what Day 6 said about label and role locators. Repeated runs hit the free model's rate limit.
+
+Commits: da0c73f → e4579f9, dfa2652 → dd2fa70, e34542b
 
 ### Exercise 2: tokens and cost per request
 
-<!-- input and output tokens logged per request, cost against a budget of 7 cents per request -->
+Each request logs prompt tokens, completion tokens, cached tokens and the cost OpenRouter reports. Budget is 7 cents per request.
 
-| Request | Model | Input tokens | Output tokens | Cost | Under 7¢? |
+| Request | Model | Input tokens | Output tokens | Cost | Under 7cents? |
 | --- | --- | --- | --- | --- | --- |
-| v1/login.html | anthropic/claude-haiku-5.5 | 869 | 200 | $0.0001869 (0.019¢) | ✅ |
-| v2/login.html | anthropic/claude-haiku-5.5 | 910 | 189 | $0.0001855 (0.019¢) | ✅ |
+| v1/login.html | anthropic/claude-haiku-5.5 | 869 | 200 | $0.0001869 (0.019cents) | Yes |
+| v2/login.html | anthropic/claude-haiku-5.5 | 910 | 189 | $0.0001855 (0.019cents) | Yes |
 
-Price from OpenRouter (2026-12-14): $0.10 per million input tokens, $0.50 per million output tokens.
-Cost = input × $0.0000001 + output × $0.0000005, e.g. v1: 869 × $0.0000001 + 200 × $0.0000005 = $0.0001869, the same as the `cost` OpenRouter reported in `usage`.
+
+Commit: 6208a90
 
 ### Exercise 3: prompt caching before and after
 
-<!-- caching added to the fixed part of the prompt, cost compared before and after -->
+I marked the system message for caching and ran npm run test:llm twice with Haiku.
 
 | Run | Cache write tokens | Cache read tokens | Cost | Pass rate |
 | --- | --- | --- | --- | --- |
-| Before caching | | | | |
-| After caching | | | | |
+| Before (Exercise 2, no caching) | - | - | $0.0003724 for 2 requests | 2/2 |
+| Run 1 with caching | 0 | 0 | $0.0003547 for 2 requests | 2/2 |
+| Run 2 with caching | 0 | 0 | $0.0004537 for 2 requests | 2/2 |
+
+Nothing was cached because the fixed part is below the minimum size. The cost moved only because the model wrote longer or shorter scripts each time.
+
+Commit: 03c55b9
 
 ## Reflection
 
-<!-- which change saved the most money without lowering the pass rate? 3–6 sentences in your own words -->
+Caching saved nothing for me because the fixed part was only about 150 tokens, so picking the model was what mattered. In a real app, pages are much bigger, so trimming the page would save the most. Cost per working script matters more than cost per request, since a cheap model that needs retries on a bigger one can cost more. Caching helps once the fixed part is large, and batch pricing suits jobs that can wait. Free models are fine for trying things out, but their rate limits rule them out for real volume.
 
-Flow from saved page to validated script:
-
-```mermaid
-flowchart LR
-  A[Saved page] --> B[Small model]
-  B --> C[Script + metadata]
-  C --> D{Lint, type check, dry run}
-  D -->|pass| E[Ready to use]
-  D -->|fail| F[Larger model]
-  F --> C
-```
 
 ## AI use
 
-<!-- which tools, for what, and what you corrected -->
+Used Claude to explain the concepts and review each change. I wrote the tests and code and made the commits. Claude set up this notes template, ran npm run test:llm once when my run failed
 
-## Open questions
 
--
-
-## Changes after review
-
--
