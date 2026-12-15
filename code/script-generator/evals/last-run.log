@@ -1,0 +1,25 @@
+﻿
+> eval
+> node --env-file=.env src/runEvals.ts
+
+{"requestId":"2b3c947f-56ed-4517-85ff-5661ada85280","model":"deepseek-flash","prompt_tokens":433,"completion_tokens":276,"cached_tokens":0,"cost":0.00046110000000000004}
+{"requestId":"2b3c947f-56ed-4517-85ff-5661ada85280","caseId":"01-label-sign-in","model":"deepseek-flash","passed":true,"costUsd":0.00046110000000000004,"timeMs":1804}
+{"requestId":"e7c8b221-24c5-4e3d-98b1-49dd3e3b41df","model":"deepseek-flash","prompt_tokens":419,"completion_tokens":625,"cached_tokens":0,"cost":0.0008757000000000001}
+{"requestId":"e7c8b221-24c5-4e3d-98b1-49dd3e3b41df","caseId":"02-placeholder-only","model":"deepseek-flash","passed":true,"costUsd":0.0008757000000000001,"timeMs":3161}
+{"requestId":"3083f24a-7892-4110-90f5-3938e49381e6","model":"deepseek-flash","prompt_tokens":421,"completion_tokens":491,"cached_tokens":0,"cost":0.0007154999999999999}
+{"requestId":"3083f24a-7892-4110-90f5-3938e49381e6","caseId":"03-aria-label","model":"deepseek-flash","passed":false,"costUsd":0.0007154999999999999,"timeMs":7258,"error":"locator.textContent: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('alert')\u001b[22m\n"}
+{"requestId":"d486dd06-0374-4f0c-818a-2ba6dbec1244","model":"deepseek-flash","prompt_tokens":433,"completion_tokens":559,"cached_tokens":0,"cost":0.0008006999999999999}
+{"requestId":"d486dd06-0374-4f0c-818a-2ba6dbec1244","caseId":"04-log-in-button","model":"deepseek-flash","passed":false,"costUsd":0.0008006999999999999,"timeMs":4738,"error":"targetUrl is not defined"}
+{"requestId":"f323760b-8121-4506-a06a-deafff0c8895","model":"deepseek-flash","prompt_tokens":440,"completion_tokens":507,"cached_tokens":0,"cost":0.0007404}
+{"requestId":"f323760b-8121-4506-a06a-deafff0c8895","caseId":"05-email-field","model":"deepseek-flash","passed":false,"costUsd":0.0007404,"timeMs":8952,"error":"locator.textContent: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('alert')\u001b[22m\n"}
+{"requestId":"c855c56e-9bf3-4f85-a51a-cd379fc0be76","model":"deepseek-flash","prompt_tokens":455,"completion_tokens":1298,"cached_tokens":0,"cost":0.0016940999999999998}
+{"requestId":"c855c56e-9bf3-4f85-a51a-cd379fc0be76","caseId":"06-remember-me","model":"deepseek-flash","passed":true,"costUsd":0.0016940999999999998,"timeMs":10103}
+{"requestId":"d86e6a75-44cc-4b80-a87b-a521a433261f","model":"deepseek-flash","prompt_tokens":433,"completion_tokens":1134,"cached_tokens":0,"cost":0.0014907}
+{"requestId":"d86e6a75-44cc-4b80-a87b-a521a433261f","caseId":"07-password-first","model":"deepseek-flash","passed":true,"costUsd":0.0014907,"timeMs":5094}
+{"requestId":"d55bc3f4-e059-4b07-adf9-12a4b321868c","model":"deepseek-flash","prompt_tokens":482,"completion_tokens":586,"cached_tokens":0,"cost":0.0008478}
+{"requestId":"d55bc3f4-e059-4b07-adf9-12a4b321868c","caseId":"08-search-and-login","model":"deepseek-flash","passed":false,"costUsd":0.0008478,"timeMs":4306,"error":"targetUrl is not defined"}
+{"requestId":"8d95502b-230b-4307-98a6-130b1648e56e","model":"deepseek-flash","prompt_tokens":433,"completion_tokens":264,"cached_tokens":0,"cost":0.00044670000000000007}
+{"requestId":"8d95502b-230b-4307-98a6-130b1648e56e","caseId":"09-input-submit","model":"deepseek-flash","passed":true,"costUsd":0.00044670000000000007,"timeMs":1539}
+{"requestId":"2fa04c80-9789-47a8-9756-dc676640def2","model":"deepseek-flash","prompt_tokens":563,"completion_tokens":418,"cached_tokens":0,"cost":0.0006705}
+{"requestId":"2fa04c80-9789-47a8-9756-dc676640def2","caseId":"10-payer-branding","model":"deepseek-flash","passed":false,"costUsd":0.0006705,"timeMs":8407,"error":"locator.textContent: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('alert')\u001b[22m\n"}
+{"successRate":0.5,"averageCostUsd":0.0008743199999999999,"averageTimeMs":5536.2}
