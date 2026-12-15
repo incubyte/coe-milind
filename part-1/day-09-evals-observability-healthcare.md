@@ -50,9 +50,29 @@ At least ten saved pages, each with its expected result.
 
 Score the Day 8 generator on the golden set; print success rate and average cost.
 
+I ran all 10 golden pages through the generator twice with the DeepSeek Flash model. A case passes only if the generated script logs in and lands on the eligibility page.
+
+| Run | Passed | Average cost per page | Average time per page |
+| --- | --- | --- | --- |
+| 1 | 5 of 10 | $0.00087 | 5.5 s |
+| 2 | 6 of 10 | $0.00081 | 4.2 s |
+
+The model and prompt were the same both times, so 5 vs 6 is the model varying between runs, not an improvement. The failures came from the scripts, not the pages: the model added extra checks nobody asked for, or used things the runner doesn't provide.
+
 ### Exercise 2: request ID tracing
 
-Log each run with a request ID and trace one failure end to end.
+Every run gets its own request ID, which is written both when the model is called and when the result is recorded. Searching the log for one ID shows the whole story of that run.
+
+I traced the failed "Log in" button page from run 2:
+
+| Step | What the log showed |
+| --- | --- |
+| Model call | Request sent and answered, cost $0.00063 |
+| Script run | Failed after 3.6 s |
+| Error | The script used a test check that isn't available when the runner runs it |
+| Cause | The model added a wrong-password test the prompt never asked for, and that test needed the missing check |
+
+Full log: [evals/last-run.log](../code/script-generator/evals/last-run.log)
 
 ## Reflection
 

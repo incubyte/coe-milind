@@ -35,12 +35,14 @@ for (const goldenCase of cases) {
   let passed = false;
   let costUsd = 0;
   let error: string | undefined;
+  let script: string | undefined;
 
   try {
     const url = `http://localhost:${PORT}/${goldenCase.page}`;
     const html = await readFile(new URL(goldenCase.page, goldenDir), 'utf8');
     const generation = await generateScript({ url, html }, model, requestId);
     costUsd = generation.costUsd;
+    script = generation.generated.script;
 
     const page = await browser.newPage();
     page.setDefaultTimeout(5000);
@@ -64,7 +66,7 @@ for (const goldenCase of cases) {
 
   const run: EvalRun = { caseId: goldenCase.id, requestId, passed, costUsd, timeMs: Math.round(performance.now() - start) };
   runs.push(run);
-  console.log(JSON.stringify({ requestId, caseId: goldenCase.id, model: modelName, passed, costUsd, timeMs: run.timeMs, error }));
+  console.log(JSON.stringify({ requestId, caseId: goldenCase.id, model: modelName, passed, costUsd, timeMs: run.timeMs, error, script }));
 }
 
 console.log(JSON.stringify(summariseRuns(runs)));
