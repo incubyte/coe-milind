@@ -9,7 +9,8 @@
     "check": "npm run typecheck && npm run test:run && npm run test:e2e",
     "try:login": "node --env-file=.env src/tryLogin.ts",
     "test:e2e": "playwright test",
-    "test:llm": "node --env-file=.env node_modules/@playwright/test/cli.js test exercise1"
+    "test:llm": "node --env-file=.env node_modules/@playwright/test/cli.js test exercise1",
+    "eval": "node --env-file=.env src/runEvals.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

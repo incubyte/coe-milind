@@ -30,3 +30,4 @@ I follow [GitHub Flow](https://docs.github.com/en/get-started/using-github/githu
 | 6 | Browser Automation Done Well | [day-06-browser-automation.md](part-1/day-06-browser-automation.md) |
 | 7 | Serverless & Queues | [day-07-serverless-queues.md](part-1/day-07-serverless-queues.md) |
 | 8 | LLM-Generated Scripts & Cost | [day-08-llm-generated-scripts.md](part-1/day-08-llm-generated-scripts.md) |
+| 9 | Evals & Observability & US Healthcare Primer | [day-09-evals-observability-healthcare.md](part-1/day-09-evals-observability-healthcare.md) |

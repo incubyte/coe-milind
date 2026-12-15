@@ -15,9 +15,10 @@ for (const fixture of ['v1/login.html', 'v2/login.html']) {
     test.setTimeout(120_000);
 
     const html = await readFile(new URL(`../../results-scraper/fixtures/${fixture}`, import.meta.url), 'utf8');
-    const generated = await generateScript(
+    const { generated } = await generateScript(
       { url: `http://localhost:4321/${fixture}`, html },
       openRouterModel(modelName, generatedScriptSchema),
+      crypto.randomUUID(),
     );
 
     // A generated script with a wrong locator should fail fast, not wait 30s.

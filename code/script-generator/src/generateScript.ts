@@ -3,13 +3,21 @@ export type SavedPage = { url: string; html: string };
 // The system part never changes between pages, so a model client can cache it.
 export type Prompt = { system: string; user: string };
 
-export type Model = { complete(prompt: Prompt): Promise<string> };
+export type Completion = { text: string; costUsd: number };
+
+export type Model = {
+  complete(prompt: Prompt, requestId: string): Promise<Completion>;
+};
 
 export type GeneratedScript = { script: string; targetUrl: string; locators: string[] };
 
-export async function generateScript(savedPage: SavedPage, model: Model): Promise<GeneratedScript> {
-  const reply = await model.complete(buildPrompt(savedPage));
-  return parseReply(reply);
+export type Generation = { generated: GeneratedScript; costUsd: number };
+
+export async function generateScript(
+  savedPage: SavedPage, model: Model, requestId: string,
+): Promise<Generation> {
+  const reply = await model.complete(buildPrompt(savedPage), requestId);
+  return { generated: parseReply(reply.text), costUsd: reply.costUsd };
 }
 
 function parseReply(reply: string): GeneratedScript {
