@@ -17,7 +17,7 @@ export function openRouterModel(
   });
 
   return {
-    async complete(prompt) {
+    async complete(prompt, requestId) {
       // Anthropic models only cache what is marked; cache_control isn't in the OpenAI types.
       const systemPart = modelName.startsWith('anthropic/')
         ? { type: 'text' as const, text: prompt.system, cache_control: { type: 'ephemeral' } }
@@ -36,6 +36,7 @@ export function openRouterModel(
       // OpenRouter also reports the billed cost in usage, as a check on our own sum.
       const usage = response.usage as (OpenAI.CompletionUsage & { cost?: number }) | undefined;
       console.log(JSON.stringify({
+        requestId,
         model: modelName,
         prompt_tokens: usage?.prompt_tokens,
         completion_tokens: usage?.completion_tokens,
@@ -47,7 +48,7 @@ export function openRouterModel(
       if (!content) {
         throw new Error(`${modelName} returned an empty reply`);
       }
-      return content;
+      return { text: content, costUsd: usage?.cost ?? 0 };
     },
   };
 }

@@ -16,8 +16,8 @@ export type Generation = { generated: GeneratedScript; costUsd: number };
 export async function generateScript(
   savedPage: SavedPage, model: Model, requestId: string,
 ): Promise<Generation> {
-  const reply = await model.complete(buildPrompt(savedPage), '');
-  return { generated: parseReply(reply.text), costUsd: 0 };
+  const reply = await model.complete(buildPrompt(savedPage), requestId);
+  return { generated: parseReply(reply.text), costUsd: reply.costUsd };
 }
 
 function parseReply(reply: string): GeneratedScript {
