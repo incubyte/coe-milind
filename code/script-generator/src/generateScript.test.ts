@@ -6,18 +6,35 @@ const savedPage: SavedPage = {
   html: '<form><label for="username">Username</label><input id="username"></form>',
 };
 
-function fakeModel(reply: string) {
+function fakeModel(reply: string, costUsd = 0) {
   const prompts: Prompt[] = [];
+  const requestIds: string[] = [];
   const model: Model = {
-    async complete(prompt) {
+    async complete(prompt, requestId) {
       prompts.push(prompt);
-      return reply;
+      requestIds.push(requestId);
+      return { text: reply, costUsd };
     },
   };
-  return { model, prompts };
+  return { model, prompts, requestIds };
 }
 
+const requestId = 'req-test-1';
+
 describe('generateScript', () => {
+  it('passes the request ID to the model and returns the cost it reports', async () => {
+    const { model, requestIds } = fakeModel(JSON.stringify({
+      script: 'await page.goto(url);',
+      targetUrl: savedPage.url,
+      locators: [],
+    }), 0.0012);
+
+    const result = await generateScript(savedPage, model, requestId);
+
+    expect(requestIds).toEqual([requestId]);
+    expect(result.costUsd).toBe(0.0012);
+  });
+
   it('sends the fixed instructions as the system message and the saved page as the user message', async () => {
     const { model, prompts } = fakeModel(JSON.stringify({
       script: 'await page.goto(url);',
@@ -25,7 +42,7 @@ describe('generateScript', () => {
       locators: [],
     }));
 
-    await generateScript(savedPage, model);
+    await generateScript(savedPage, model, requestId);
 
     expect(prompts).toHaveLength(1);
     expect(prompts[0].system).toContain('Write a Playwright script');
@@ -43,22 +60,22 @@ describe('generateScript', () => {
     };
     const { model } = fakeModel(JSON.stringify(generated));
 
-    const result = await generateScript(savedPage, model);
+    const result = await generateScript(savedPage, model, requestId);
 
-    expect(result).toEqual(generated);
+    expect(result.generated).toEqual(generated);
   });
 
   it('rejects a reply that is not valid JSON', async () => {
     const { model } = fakeModel('Here is your script: await page.goto(url);');
 
-    await expect(generateScript(savedPage, model))
+    await expect(generateScript(savedPage, model, requestId))
       .rejects.toThrow('Model reply is not valid JSON');
   });
 
   it.each(['null', '[]', '"a script"'])('rejects a reply that is not an object: %s', async (reply) => {
     const { model } = fakeModel(reply);
 
-    await expect(generateScript(savedPage, model))
+    await expect(generateScript(savedPage, model, requestId))
       .rejects.toThrow('Model reply is not a JSON object');
   });
 
@@ -71,7 +88,7 @@ describe('generateScript', () => {
     delete generated[field];
     const { model } = fakeModel(JSON.stringify(generated));
 
-    await expect(generateScript(savedPage, model))
+    await expect(generateScript(savedPage, model, requestId))
       .rejects.toThrow(`Model reply is missing ${field}`);
   });
 
@@ -88,7 +105,7 @@ describe('generateScript', () => {
     };
     const { model } = fakeModel(JSON.stringify(generated));
 
-    await expect(generateScript(savedPage, model))
+    await expect(generateScript(savedPage, model, requestId))
       .rejects.toThrow(error);
   });
 });
