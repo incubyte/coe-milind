@@ -44,7 +44,7 @@ In my own work this matters in two places. Every page is sent in a prompt to an 
 
 ## Exercises
 
-Code: [code/script-generator](../code/script-generator) · PR:
+Code: [code/script-generator](../code/script-generator) · PR: [#10](https://github.com/incubyte/coe-milind/pull/10)
 
 ### Practice: golden set
 
