@@ -82,4 +82,20 @@ describe('handler', () => {
         expect(reply).toEqual({ batchItemFailures: [] })
         expect(resultStore.get('R3')).toBe(earlierResult)
     })
+
+    it('should report a failed message for the dead-letter queue and still run the others', async () => {
+        const scriptStore = new Map([['portal-a', loginScript]])
+        const resultStore = new Map<string, RunResult>()
+        const generateScript = async () => { throw new Error('model is down') }
+        const handler = createHandler({ scriptStore, resultStore, browser, generateScript })
+
+        const reply = await handler(sqsEvent(
+            { requestId: 'R4', portalId: 'portal-d', url: `${portalUrl}/login.html` },
+            { requestId: 'R5', portalId: 'portal-a', url: `${portalUrl}/login.html` },
+        ))
+
+        expect(reply).toEqual({ batchItemFailures: [{ itemIdentifier: 'msg-1' }] })
+        expect(resultStore.has('R4')).toBe(false)
+        expect(resultStore.get('R5')).toEqual({ passed: true, source: 'stored', costUsd: 0 })
+    })
 })
