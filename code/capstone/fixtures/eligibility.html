@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Eligibility check</title>
+</head>
+<body>
+  <h1 hidden>Eligibility check</h1>
+
+  <script>
+    if (sessionStorage.getItem('signedIn') === 'yes') {
+      document.querySelector('h1').hidden = false;
+    }
+  </script>
+</body>
+</html>
