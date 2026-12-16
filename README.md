@@ -31,3 +31,4 @@ I follow [GitHub Flow](https://docs.github.com/en/get-started/using-github/githu
 | 7 | Serverless & Queues | [day-07-serverless-queues.md](part-1/day-07-serverless-queues.md) |
 | 8 | LLM-Generated Scripts & Cost | [day-08-llm-generated-scripts.md](part-1/day-08-llm-generated-scripts.md) |
 | 9 | Evals & Observability & US Healthcare Primer | [day-09-evals-observability-healthcare.md](part-1/day-09-evals-observability-healthcare.md) |
+| 10 | Capstone & CI | [day-10-capstone-ci.md](part-1/day-10-capstone-ci.md) |
