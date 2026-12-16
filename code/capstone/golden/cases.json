@@ -1,0 +1,52 @@
+[
+  {
+    "id": "01-label-sign-in",
+    "page": "01-label-sign-in.html",
+    "expectedUrl": "eligibility.html"
+  },
+  {
+    "id": "02-placeholder-only",
+    "page": "02-placeholder-only.html",
+    "expectedUrl": "eligibility.html"
+  },
+  {
+    "id": "03-aria-label",
+    "page": "03-aria-label.html",
+    "expectedUrl": "eligibility.html"
+  },
+  {
+    "id": "04-log-in-button",
+    "page": "04-log-in-button.html",
+    "expectedUrl": "eligibility.html"
+  },
+  {
+    "id": "05-email-field",
+    "page": "05-email-field.html",
+    "expectedUrl": "eligibility.html"
+  },
+  {
+    "id": "06-remember-me",
+    "page": "06-remember-me.html",
+    "expectedUrl": "eligibility.html"
+  },
+  {
+    "id": "07-password-first",
+    "page": "07-password-first.html",
+    "expectedUrl": "eligibility.html"
+  },
+  {
+    "id": "08-search-and-login",
+    "page": "08-search-and-login.html",
+    "expectedUrl": "eligibility.html"
+  },
+  {
+    "id": "09-input-submit",
+    "page": "09-input-submit.html",
+    "expectedUrl": "eligibility.html"
+  },
+  {
+    "id": "10-payer-branding",
+    "page": "10-payer-branding.html",
+    "expectedUrl": "eligibility.html"
+  }
+]

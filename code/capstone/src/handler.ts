@@ -10,7 +10,7 @@ export type GenerateScript = (savedPage: SavedPage, requestId: string) => Promis
 type Dependencies = {
     scriptStore: Map<string, string>
     resultStore: Map<string, RunResult>
-    browser: Browser
+    browser: Pick<Browser, 'newPage'>
     generateScript: GenerateScript
 }
 
