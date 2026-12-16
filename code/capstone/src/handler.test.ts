@@ -21,6 +21,10 @@ function sqsEvent(...bodies: object[]): SQSEvent {
     }
 }
 
+async function neverGenerate(): Promise<never> {
+    throw new Error('should not ask the model for a script')
+}
+
 describe('handler', () => {
     let portal: Server
     let portalUrl: string
@@ -48,11 +52,23 @@ describe('handler', () => {
     it('should run a stored script against the fixture portal', async () => {
         const scriptStore = new Map([['portal-a', loginScript]])
         const resultStore = new Map<string, RunResult>()
-        const handler = createHandler({ scriptStore, resultStore, browser })
+        const handler = createHandler({ scriptStore, resultStore, browser, generateScript: neverGenerate })
 
         const reply = await handler(sqsEvent({ requestId: 'R1', portalId: 'portal-a', url: `${portalUrl}/login.html` }))
 
         expect(reply).toEqual({ batchItemFailures: [] })
         expect(resultStore.get('R1')).toEqual({ passed: true, source: 'stored', costUsd: 0 })
+    })
+
+    it('should generate and store a script when none is stored', async () => {
+        const scriptStore = new Map<string, string>()
+        const resultStore = new Map<string, RunResult>()
+        const generateScript = async () => ({ script: loginScript, costUsd: 0.0006 })
+        const handler = createHandler({ scriptStore, resultStore, browser, generateScript })
+
+        await handler(sqsEvent({ requestId: 'R2', portalId: 'portal-b', url: `${portalUrl}/login.html` }))
+
+        expect(resultStore.get('R2')).toEqual({ passed: true, source: 'generated', costUsd: 0.0006 })
+        expect(scriptStore.get('portal-b')).toBe(loginScript)
     })
 })
