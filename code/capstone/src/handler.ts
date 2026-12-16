@@ -24,6 +24,9 @@ export function createHandler({ scriptStore, resultStore, browser, generateScrip
 
         for (const record of event.Records) {
             const { requestId, portalId, url } = JSON.parse(record.body)
+            if (resultStore.has(requestId)) {
+                continue
+            }
 
             const page = await browser.newPage()
             try {
