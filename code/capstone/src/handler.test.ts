@@ -4,7 +4,7 @@ import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import type { SQSEvent, SQSRecord } from 'aws-lambda'
 import { chromium, type Browser } from '@playwright/test'
-import { createHandler } from './handler.ts'
+import { createHandler, type RunResult } from './handler.ts'
 
 const fixturesDir = new URL('../fixtures/', import.meta.url)
 
@@ -47,7 +47,7 @@ describe('handler', () => {
 
     it('should run a stored script against the fixture portal', async () => {
         const scriptStore = new Map([['portal-a', loginScript]])
-        const resultStore = new Map<string, object>()
+        const resultStore = new Map<string, RunResult>()
         const handler = createHandler({ scriptStore, resultStore, browser })
 
         const reply = await handler(sqsEvent({ requestId: 'R1', portalId: 'portal-a', url: `${portalUrl}/login.html` }))
