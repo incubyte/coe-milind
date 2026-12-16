@@ -71,4 +71,15 @@ describe('handler', () => {
         expect(resultStore.get('R2')).toEqual({ passed: true, source: 'generated', costUsd: 0.0006 })
         expect(scriptStore.get('portal-b')).toBe(loginScript)
     })
+
+    it('should not run a repeated request twice', async () => {
+        const earlierResult: RunResult = { passed: true, source: 'generated', costUsd: 0.0006 }
+        const resultStore = new Map([['R3', earlierResult]])
+        const handler = createHandler({ scriptStore: new Map(), resultStore, browser, generateScript: neverGenerate })
+
+        const reply = await handler(sqsEvent({ requestId: 'R3', portalId: 'portal-c', url: `${portalUrl}/login.html` }))
+
+        expect(reply).toEqual({ batchItemFailures: [] })
+        expect(resultStore.get('R3')).toBe(earlierResult)
+    })
 })
