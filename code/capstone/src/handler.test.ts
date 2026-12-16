@@ -1,0 +1,58 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { readFile } from 'node:fs/promises'
+import { createServer, type Server } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import type { SQSEvent, SQSRecord } from 'aws-lambda'
+import { chromium, type Browser } from '@playwright/test'
+import { createHandler } from './handler.ts'
+
+const fixturesDir = new URL('../fixtures/', import.meta.url)
+
+const loginScript = `
+  await page.getByLabel('Username').fill('frontdesk');
+  await page.getByLabel('Password').fill('Test-1234');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.waitForURL('**/eligibility.html');
+`
+
+function sqsEvent(...bodies: object[]): SQSEvent {
+    return {
+        Records: bodies.map((body, i) => ({ messageId: `msg-${i + 1}`, body: JSON.stringify(body) }) as SQSRecord),
+    }
+}
+
+describe('handler', () => {
+    let portal: Server
+    let portalUrl: string
+    let browser: Browser
+
+    beforeAll(async () => {
+        portal = createServer(async (request, response) => {
+            try {
+                const file = await readFile(new URL(`.${request.url}`, fixturesDir))
+                response.writeHead(200, { 'Content-Type': 'text/html' }).end(file)
+            } catch {
+                response.writeHead(404).end()
+            }
+        })
+        await new Promise<void>((resolve) => portal.listen(0, resolve))
+        portalUrl = `http://localhost:${(portal.address() as AddressInfo).port}`
+        browser = await chromium.launch()
+    })
+
+    afterAll(async () => {
+        await browser?.close()
+        portal?.close()
+    })
+
+    it('should run a stored script against the fixture portal', async () => {
+        const scriptStore = new Map([['portal-a', loginScript]])
+        const resultStore = new Map<string, object>()
+        const handler = createHandler({ scriptStore, resultStore, browser })
+
+        const reply = await handler(sqsEvent({ requestId: 'R1', portalId: 'portal-a', url: `${portalUrl}/login.html` }))
+
+        expect(reply).toEqual({ batchItemFailures: [] })
+        expect(resultStore.get('R1')).toEqual({ passed: true, source: 'stored', costUsd: 0 })
+    })
+})
