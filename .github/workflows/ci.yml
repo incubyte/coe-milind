@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    name: ${{ matrix.package }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - package: string-calculator
+            command: npm run test:run
+          - package: gilded-rose
+            command: npm run check
+          - package: results-scraper
+            command: npm run check
+            browsers: true
+          - package: eligibility-check
+            command: npm run check
+          - package: script-generator
+            command: npm run check
+            browsers: true
+          - package: capstone
+            command: npm run check
+            browsers: true
+    defaults:
+      run:
+        working-directory: code/${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: code/${{ matrix.package }}/package-lock.json
+      - run: npm ci
+      - name: Install Chromium
+        if: matrix.browsers
+        run: npx playwright install --with-deps chromium
+      - run: ${{ matrix.command }}
+
+  eval:
+    name: capstone eval
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: code/capstone
+    env:
+      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+      MIN_SUCCESS_RATE: '0.4'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: code/capstone/package-lock.json
+      - run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - run: npm run eval
